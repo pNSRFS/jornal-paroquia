@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14110e">
+<link rel="icon" type="image/png" href="assets/logo-paroquia.png">
+<title>Cantina | Paróquia Nossa Senhora do Rosário de Fátima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="wrap strip"><span id="today"></span><span>Rua Bacairis, 390 - Taquara</span></div>
+  <div class="wrap brand">
+    <img src="assets/logo-paroquia.png" alt="Logo da paróquia">
+    <h1>Cantina<small>Paróquia Nossa Senhora do Rosário de Fátima e Santo Antônio de Lisboa</small></h1>
+    <p>Salgados, refeições e bebidas</p>
+  </div>
+  <nav class="navbar"><div class="wrap"><div class="navlinks"><a href="index.html">Voltar ao jornal</a></div></div></nav>
+</header>
+
+<main class="wrap" style="padding-top:34px;padding-bottom:70px">
+  <div class="sec-head"><h2>Cardápio</h2><span id="count"></span></div>
+  <div class="tools">
+    <div class="filters" id="filters">
+      <button class="filter active fx-lift" data-filter="Todos">Todos</button>
+      <button class="filter fx-lift" data-filter="Salgados">Salgados</button>
+      <button class="filter fx-lift" data-filter="Refeições">Refeições</button>
+      <button class="filter fx-lift" data-filter="Bebidas">Bebidas</button>
+    </div>
+    <input id="search" type="search" placeholder="Buscar um item" aria-label="Buscar um item">
+  </div>
+  <div id="menu"></div>
+  <p class="empty" id="empty" hidden>Nenhum item encontrado.</p>
+</main>
+
+<footer><div class="wrap"><img src="assets/logo-paroquia.png" alt=""><p>Paróquia Nossa Senhora do Rosário de Fátima e Santo Antônio de Lisboa</p><small>Rua Bacairis, 390 - Taquara</small></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cantina.js"></script>
+</body>
+</html>
