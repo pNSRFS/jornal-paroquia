@@ -43,6 +43,7 @@ function h(tag, attrs, ...kids) {
 }
 const safeUrl = u => { u = (u || "").trim(); return /^https:\/\//i.test(u) ? u : null; };
 const fmt = d => new Date(d || Date.now()).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const snippet = (t, n) => (t || "").length > n ? t.slice(0, n).trim() + "..." : (t || "");
 const isVideo = u => /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(u || "");
 function media(url, thumb) {
@@ -127,14 +128,16 @@ const clickable = (e, p) => { e.addEventListener("click", () => open(p)); return
 
 /* destaques e avisos */
 function render() {
-  const feat = all.filter(p => p.featured);
-  const q = query.toLowerCase();
-  const list = all.filter(p => !p.featured
+  const searching = filter !== "Todos" || !!query;
+  const hasFeat = all.some(p => p.featured);
+  const feat = searching ? [] : all.filter(p => p.featured);
+  const q = norm(query);
+  const list = all.filter(p => (searching || !p.featured)
     && (filter === "Todos" || p.category === filter)
-    && (!q || ((p.title || "") + " " + (p.body || "")).toLowerCase().includes(q)));
+    && (!q || norm((p.title || "") + " " + (p.body || "")).includes(q)));
 
   $("destaque").hidden = !feat.length;
-  document.querySelectorAll('#mainNav a[href="#destaque"]').forEach(a => { a.style.display = feat.length ? "" : "none"; });
+  document.querySelectorAll('#mainNav a[href="#destaque"]').forEach(a => { a.style.display = hasFeat ? "" : "none"; });
   const row = $("lead");
   row.className = "feat-row" + (feat.length === 1 ? " solo" : "");
   row.replaceChildren(...feat.map(p => clickable(h("article", { class: "fcard" + (p.image_url ? "" : " noimg") },

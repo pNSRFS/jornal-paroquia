@@ -322,7 +322,7 @@ function renderCantina() {
   $("cantinaList").innerHTML = list.length ? list.map(i => `
     <article class="post-row">
       <div>${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo-paroquia.png" alt=""></div>`}</div>
-      <div><h3>${esc(i.name)}</h3><p>${esc(i.category)} · ${money(i.price)}</p></div>
+      <div><h3>${esc(i.name)}</h3><p>${esc(i.category)} · ${money(i.price)}${i.note ? " · " + esc(i.note) : ""}</p></div>
       <div class="post-actions">
         <button data-ci-edit="${i.id}">EDITAR</button>
         <button class="delete" data-ci-del="${i.id}">EXCLUIR</button>
@@ -347,6 +347,7 @@ function openItem(i = null) {
   F("itemName").value = i?.name || "";
   F("itemPrice").value = i ? String(i.price).replace(".", ",") : "";
   F("itemCategory").value = i?.category || "Salgados";
+  F("itemNote").value = i?.note || "";
   itemImage = i?.image_url || null;
   F("itemPreview").innerHTML = itemImage ? `<img src="${esc(itemImage)}" alt="Prévia">` : "";
   msg("itemMsg", "");
@@ -376,7 +377,7 @@ on("itemForm", "submit", async e => {
     if (up.error) { btn.disabled = false; return msg("itemMsg", "Erro ao enviar a foto: " + up.error.message); }
     image_url = db.storage.from("parish-images").getPublicUrl(path).data.publicUrl;
   }
-  const row = { name: $("itemName").value.trim(), price, category: $("itemCategory").value, image_url };
+  const row = { name: $("itemName").value.trim(), price, category: $("itemCategory").value, note: F("itemNote").value.trim() || null, image_url };
   const id = $("itemId").value;
   const result = id ? await db.from("cantina_items").update(row).eq("id", id) : await db.from("cantina_items").insert(row);
   btn.disabled = false;

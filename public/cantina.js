@@ -42,11 +42,11 @@ const card = i => h("article", { class: "citem fx-lift" },
   i.image_url
     ? h("img", { src: i.image_url, alt: i.name, loading: "lazy" })
     : h("div", { class: "cph" }, h("img", { src: "assets/logo-paroquia.png", alt: "" })),
-  h("div", { class: "cbody" }, h("h3", {}, i.name), h("p", { class: "price" }, money(i.price))));
+  h("div", { class: "cbody" }, h("h3", {}, i.name), i.note ? h("p", { class: "note" }, i.note) : null, h("p", { class: "price" }, money(i.price))));
 
 function render() {
   const q = norm(query);
-  const list = items.filter(i => (filter === "Todos" || i.category === filter) && (!q || norm(i.name + " " + i.category).includes(q)));
+  const list = items.filter(i => (filter === "Todos" || i.category === filter) && (!q || norm(i.name + " " + i.category + " " + (i.note || "")).includes(q)));
   $("count").textContent = list.length + (list.length === 1 ? " item" : " itens");
   $("empty").hidden = list.length > 0;
   $("empty").textContent = failed ? "Não foi possível carregar o cardápio agora. Tente de novo em instantes." : "Nenhum item encontrado.";
