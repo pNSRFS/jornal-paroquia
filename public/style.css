@@ -128,3 +128,22 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
 .cbody h3{font-size:20px;line-height:1.15;margin:0 0 8px;font-weight:700}
 .price{margin:0;font:700 22px "Playfair Display",Georgia,serif;color:var(--red)}
 .citem .note{margin:0 0 8px;font-size:15px}
+/* ajustes finais */
+@media (hover: none), (pointer: coarse) {
+  .btn.fx-lift:hover,
+  .filter.fx-lift:hover,
+  .x.fx-lift:hover { border-color: var(--ink); }
+  .btn.red.fx-lift:hover { border-color: var(--red); }
+  .citem.fx-lift:hover { border-color: var(--line); }
+}
+
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 680px) {
+  html { scroll-padding-top: 72px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .feat-row.solo .fcard .vthumb { max-height: none; }
+}
