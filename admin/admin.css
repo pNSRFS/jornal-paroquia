@@ -70,8 +70,7 @@ html{scroll-behavior:smooth}
   .user-pill{max-width:100%}
   .toolbar .primary{width:100%}
   .toolbar{gap:12px}
-
-  /* o iPhone dá zoom em campos com letra menor que 16px */
+    /* o iPhone dá zoom em campos com letra menor que 16px */
   input,select,textarea{font-size:16px!important}
   .primary,.secondary,.chip,.post-actions button{min-height:46px}
   .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-right:-14px}
@@ -92,3 +91,60 @@ html{scroll-behavior:smooth}
   .modal .check-row label{min-width:100%}
   .login-card{padding:32px 22px}
 }
+
+/* ==========================================================
+   RESPONSIVIDADE AVANÇADA — preserva a identidade visual
+   Adicionado ao final para complementar as regras existentes.
+   ========================================================== */
+
+/* Evita larguras inesperadas e melhora o comportamento mobile */
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 16px;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, video, iframe, canvas, svg {
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button, a, input, select, textarea, label {
+  touch-action: manipulation;
+}
+
+button, .side-link, .post-actions button, .chip, .close, .primary, .secondary {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+:focus-visible {
+  outline: 2px solid #b78343;
+  outline-offset: 3px;
+}
+
+/* Mantém os efeitos discretos em dispositivos que realmente têm hover */
+@media (hover: none), (pointer: coarse) {
+  .primary:hover,
+  .secondary:hover,
+  .post-actions button:hover,
+  .close:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  
