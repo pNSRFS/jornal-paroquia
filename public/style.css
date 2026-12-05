@@ -128,3 +128,81 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
 .cbody h3{font-size:20px;line-height:1.15;margin:0 0 8px;font-weight:700}
 .price{margin:0;font:700 22px "Playfair Display",Georgia,serif;color:var(--red)}
 .citem .note{margin:0 0 8px;font-size:15px}
+/* ===== versão do celular ===== */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+img,video{max-width:100%}
+
+/* em tela de toque, o efeito de elevar não fica "preso" depois do toque */
+@media(hover:none){
+  .fx-lift:hover{transform:none;box-shadow:none}
+  .btn.fx-lift:hover,.filter.fx-lift:hover,.x.fx-lift:hover{border-color:var(--ink)}
+  .btn.red.fx-lift:hover{border-color:var(--red)}
+  .citem.fx-lift:hover{border-color:var(--line)}
+  .fx-lift:active{transform:scale(.98)}
+}
+
+@media(max-width:680px){
+  body{font-size:16px;line-height:1.6}
+  .wrap{padding:0 16px}
+
+  /* cabeçalho */
+  .strip{font-size:10.5px;letter-spacing:.08em;padding:8px 16px;gap:2px 16px}
+  .brand{padding-top:20px;padding-bottom:18px}
+  .brand img{height:72px}
+  .brand h1{font-size:25px;margin:10px 0 2px}
+  .brand h1 small{font-size:.55em;margin-top:4px}
+  .brand p{font-size:15px;margin-top:8px}
+
+  /* menu */
+  .navbar .wrap{min-height:0;padding-top:8px;padding-bottom:8px}
+  .burger{width:100%;min-height:46px;font-size:13px}
+  #mainNav{gap:0;padding:6px 0 0}
+  #mainNav>a:not(.btn){display:block;width:100%;text-align:center;padding:14px 4px;font-size:13px;border-bottom:1px solid #ffffff1f}
+  .ticker{font-size:13px}
+  .ticker .wrap{gap:10px}
+
+  /* destaques */
+  .lead-wrap{padding:26px 0 22px}
+  .sec-head h2{font-size:24px}
+  .feat-row{grid-auto-columns:90%;gap:14px;padding-top:16px}
+  .fcard{padding:0}
+  .fcard h3{font-size:24px}
+  .fcard img{max-height:260px}
+  .fcard .fbody{padding:14px 16px 18px}
+  .feat-row.solo .fcard{display:flex;flex-direction:column}
+  .feat-row.solo .fcard .fbody{padding:14px 16px 18px}
+
+  /* avisos */
+  .cols{padding:26px 0 50px;gap:26px}
+  .tools{flex-direction:column;align-items:stretch;gap:12px;padding:14px 0}
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filter{flex:none;min-height:42px;padding:0 16px}
+  #search{width:100%;min-width:0;font-size:16px;min-height:46px}
+  .post{padding:18px 0}
+  .post h3{font-size:22px}
+  .post img{max-height:260px}
+  .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+  aside .card{padding:20px}
+  .stack .btn{width:100%}
+  footer{padding:30px 0 40px}
+
+  /* janela de leitura em tela cheia por baixo */
+  .modal{padding:0;place-items:end center}
+  .sheet{max-height:94vh;padding:56px 16px 28px;border:0;border-radius:14px 14px 0 0}
+  .sheet h2{font-size:26px}
+  .sheet .full{font-size:17px}
+  .sheet video{max-height:52vh}
+  .x{top:12px;right:12px;min-height:40px}
+  .contact{flex-direction:column;align-items:stretch}
+  .contact .btn{width:100%}
+
+  /* cantina e festa: 2 colunas */
+  .cgrid{grid-template-columns:repeat(2,1fr);gap:12px;padding-top:14px}
+  .cbody{padding:10px 12px 14px}
+  .cbody h3{font-size:16px;margin-bottom:6px}
+  .citem .note{font-size:13px;margin-bottom:6px}
+  .price{font-size:18px}
+  .cat{margin-top:24px}
+}

@@ -56,3 +56,39 @@ html{scroll-behavior:smooth}
 @media(max-width:760px){.post-row video{width:55px;height:55px}}
 .chip.on{background:#171b20;color:#fff;border-color:#171b20}
 .main{margin:0 auto;align-self:start}
+/* ===== painel no celular ===== */
+@media(max-width:760px){
+  /* menu em 3 colunas, bem menor que antes */
+  .sidebar{grid-template-columns:repeat(3,1fr);gap:6px;padding:12px}
+  .side-brand{padding:0 6px 10px}
+  .side-link{flex-direction:column;gap:3px;text-align:center;padding:10px 4px;font-size:11px;line-height:1.25;min-height:58px;justify-content:center}
+  .side-link.selected,.side-link:hover{border-left:0;border-bottom:2px solid #c59a5e}
+  .side-bottom{gap:8px}
+
+  .main{padding:20px 14px 40px}
+  .dash-header{flex-direction:column;gap:12px;align-items:flex-start;padding-bottom:18px;margin-bottom:20px}
+  .user-pill{max-width:100%}
+  .toolbar .primary{width:100%}
+  .toolbar{gap:12px}
+
+  /* o iPhone dá zoom em campos com letra menor que 16px */
+  input,select,textarea{font-size:16px!important}
+  .primary,.secondary,.chip,.post-actions button{min-height:46px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-right:-14px}
+  .chip{flex:none}
+
+  .post-row{gap:12px;padding:12px}
+  .post-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .panel-card{padding:18px}
+  .theme-actions .primary,.theme-actions .secondary,.save-theme .secondary{width:100%}
+  .save-theme input{min-width:0;width:100%}
+  .theme-row .acts{margin-left:0;width:100%}
+
+  /* janelas de cadastro como folha que sobe da parte de baixo */
+  .modal-backdrop{padding:0;place-items:end center}
+  .modal{width:100%;max-height:94vh;padding:20px 16px 0;border-radius:14px 14px 0 0}
+  .modal-actions{position:sticky;bottom:0;background:#fff;padding:12px 0 16px;margin-top:14px;border-top:1px solid #eee}
+  .modal-actions .primary,.modal-actions .secondary{flex:1}
+  .modal .check-row label{min-width:100%}
+  .login-card{padding:32px 22px}
+}
