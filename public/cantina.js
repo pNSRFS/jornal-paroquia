@@ -2,7 +2,7 @@ const cfg = window.PARISH_CONFIG || {};
 const client = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey && !cfg.supabaseUrl.startsWith("COLE")
   ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
 const $ = id => document.getElementById(id);
-const CATS = ["Salgados", "Refeições", "Bebidas"];
+const CATS = ["Salgados", "Doces", "Bebidas", "Refeições"];
 let items = [], filter = "Todos", query = "", failed = false;
 
 function h(tag, attrs, ...kids) {
