@@ -5,6 +5,10 @@
 <meta name="theme-color" content="#14110e">
 <meta name="description" content="Jornal digital da Paróquia Nossa Senhora do Rosário de Fátima e Santo Antônio de Lisboa: os avisos dados nas missas.">
 <link rel="icon" type="image/png" href="assets/logo-paroquia.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jornal Paroquial | Nossa Senhora do Rosário de Fátima">
+<meta property="og:description" content="Os avisos dados na missa, em um só lugar.">
+<meta property="og:image" content="https://pnsrfs.github.io/jornal-paroquia/public/assets/preview.png">
 <title>Jornal Paroquial | Nossa Senhora do Rosário de Fátima</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
@@ -18,12 +22,14 @@
     <h1>Paróquia Nossa Senhora do Rosário de Fátima<small>e Santo Antônio de Lisboa</small></h1>
     <p>Os avisos dados na missa, em um só lugar</p>
   </div>
-  <nav class="navbar"><div class="wrap">
-    <button class="burger" id="menuToggle" aria-label="Abrir menu">Menu</button>
-    <div id="mainNav">
-  <a href="#missas">Missas</a><a href="#contato">Contato</a><a id="examLink" href="#" target="_blank" rel="noopener">Exame de Consciência</a><a href="cantina.html">Cantina</a>
-  <a id="navWhatsapp" href="#" target="_blank" rel="noopener">Falar com a secretaria</a>
-</div>
+  </header>
+<nav class="navbar"><div class="wrap">
+  <button class="burger" id="menuToggle" aria-label="Abrir menu">Menu</button>
+  <div id="mainNav">
+    <a href="#missas">Missas</a><a href="#contato">Contato</a><a id="examLink" href="#" target="_blank" rel="noopener">Exame de Consciência</a><a href="cantina.html">Cantina</a>
+    <a id="navWhatsapp" href="#" target="_blank" rel="noopener">Falar com a secretaria</a>
+  </div>
+</div></nav>
 </header>
 
 <div class="ticker"><div class="wrap"><b>Em destaque</b><span id="tickerText">Carregando avisos</span></div></div>
@@ -70,5 +76,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script>
+document.getElementById("voltarJornal").addEventListener("click", function (e) {
+  if (history.length <= 1) {
+    e.preventDefault();
+    var url = this.href;
+    window.close();
+    setTimeout(function () { location.href = url; }, 300);
+  }
+});
+</script>
 </body>
 </html>

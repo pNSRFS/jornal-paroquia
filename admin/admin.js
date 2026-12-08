@@ -112,7 +112,7 @@ $("postForm").addEventListener("submit", async e => {
   if (!db) return;
   const id = $("postId").value;
   let image_url = editingImage;
-  const file = $("postImage").files[0];
+  const file = await prep($("postImage").files[0]);
   if (file) {
     msg("postMsg", "Enviando arquivo, aguarde...");
     $("savePostBtn").disabled = true;
@@ -321,7 +321,7 @@ function renderCantina() {
   const list = items.filter(i => adminCat === "Todos" || i.category === adminCat);
   $("cantinaList").innerHTML = list.length ? list.map(i => `
     <article class="post-row">
-      <div>${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo-paroquia.png" alt=""></div>`}</div>
+      <div>${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo preta.png" alt=""></div>`}</div>
       <div><h3>${esc(i.name)}</h3><p>${esc(i.category)} · ${money(i.price)}${i.note ? " · " + esc(i.note) : ""}</p></div>
       <div class="post-actions">
         <button data-ci-edit="${i.id}">EDITAR</button>
@@ -367,7 +367,7 @@ on("itemForm", "submit", async e => {
   if (price === null) return msg("itemMsg", "Escreva o preço só com números, por exemplo 6,50.");
   const btn = $("saveItemBtn");
   let image_url = itemImage;
-  const file = $("itemImage").files[0];
+  const file = await prep($("itemImage").files[0]);
   if (file) {
     msg("itemMsg", "Enviando foto, aguarde...");
     btn.disabled = true;
@@ -409,7 +409,7 @@ function renderFesta() {
   const list = fItems.filter(i => fCat === "Todos" || i.category === fCat);
   $("festaList").innerHTML = list.length ? list.map(i => `
     <article class="post-row">
-      <div>${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo-paroquia.png" alt=""></div>`}</div>
+      <div>${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo preta.png" alt=""></div>`}</div>
       <div><h3>${esc(i.name)}</h3><p>${esc(i.category)}${i.price != null ? " · " + money(i.price) : ""}${i.note ? " · " + esc(i.note) : ""}</p></div>
       <div class="post-actions">
         <button data-f-edit="${i.id}">EDITAR</button>
@@ -456,7 +456,7 @@ on("festaForm", "submit", async e => {
   if (raw && price === null) return msg("festaMsg", "Escreva o preço só com números, por exemplo 6,50, ou deixe em branco.");
   const btn = $("saveFestaBtn");
   let image_url = fImage;
-  const file = $("festaImage").files[0];
+  const file = await prep($("festaImage").files[0]);
   if (file) {
     msg("festaMsg", "Enviando foto, aguarde...");
     btn.disabled = true;
@@ -494,4 +494,20 @@ on("copyFestaLink", "click", async () => {
 });
 on("openFesta", "click", () => window.open(festaUrl(), "_blank"));
 
+/* reduz o tamanho das fotos antes de enviar */
+async function prep(file) {
+  if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch (e) { return file; }
+}
 init();
