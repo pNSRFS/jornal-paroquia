@@ -30,7 +30,6 @@
     <a id="navWhatsapp" href="#" target="_blank" rel="noopener">Falar com a secretaria</a>
   </div>
 </div></nav>
-</header>
 
 <div class="ticker"><div class="wrap"><b>Em destaque</b><span id="tickerText">Carregando avisos</span></div></div>
 
@@ -69,22 +68,14 @@
   </div>
 </main>
 
-<footer><div class="wrap"><img src="assets/logo-paroquia.png" alt=""><p>Paróquia Nossa Senhora do Rosário de Fátima e Santo Antônio de Lisboa</p><small> <span id="year"></span> Rua Bacairis, 390 - Taquara</small></div></footer>
+<footer><div class="wrap"><img src="assets/logo-paroquia.png" alt=""><p>Paróquia Nossa Senhora do Rosário de Fátima e Santo Antônio de Lisboa</p>
+  <small>Rua Bacairis, 390 - Taquara</small>
+</div></footer>
 
 <div class="modal" id="reader" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x fx-lift" id="closeReader" aria-label="Fechar">Fechar</button><div id="readerBody"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
-<script>
-document.getElementById("voltarJornal").addEventListener("click", function (e) {
-  if (history.length <= 1) {
-    e.preventDefault();
-    var url = this.href;
-    window.close();
-    setTimeout(function () { location.href = url; }, 300);
-  }
-});
-</script>
 </body>
 </html>
