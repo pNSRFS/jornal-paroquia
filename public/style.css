@@ -147,3 +147,6 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
   .grid { grid-template-columns: minmax(0, 1fr); }
   .feat-row.solo .fcard .vthumb { max-height: none; }
 }
+/* fotos do cardápio sempre inteiras e centralizadas */
+.citem>img{aspect-ratio:1/1;object-fit:contain;background:#fff;padding:10px}
+.cph{aspect-ratio:1/1}

@@ -367,7 +367,7 @@ on("itemForm", "submit", async e => {
   if (price === null) return msg("itemMsg", "Escreva o preço só com números, por exemplo 6,50.");
   const btn = $("saveItemBtn");
   let image_url = itemImage;
-  const file = await prep($("itemImage").files[0]);
+  const file = await prepProduct($("itemImage").files[0]);
   if (file) {
     msg("itemMsg", "Enviando foto, aguarde...");
     btn.disabled = true;
@@ -456,7 +456,7 @@ on("festaForm", "submit", async e => {
   if (raw && price === null) return msg("festaMsg", "Escreva o preço só com números, por exemplo 6,50, ou deixe em branco.");
   const btn = $("saveFestaBtn");
   let image_url = fImage;
-  const file = await prep($("festaImage").files[0]);
+  const file = await prepProduct($("festaImage").files[0]);
   if (file) {
     msg("festaMsg", "Enviando foto, aguarde...");
     btn.disabled = true;
@@ -510,4 +510,36 @@ async function prep(file) {
     return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
   } catch (e) { return file; }
 }
+
+/* fotos de produto: recorta o branco em volta e centraliza em um quadrado */
+async function prepProduct(file) {
+  if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+      const i = (y * w + xx) * 4;
+      if (d[i] < 244 || d[i + 1] < 244 || d[i + 2] < 244) {
+        if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    if (x1 <= x0 || y1 <= y0) return file;
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const side = Math.round(Math.max(bw, bh) * 1.16);
+    const out = document.createElement("canvas"); out.width = out.height = Math.min(side, 900);
+    const o = out.getContext("2d"), s = out.width / side;
+    o.fillStyle = "#fff"; o.fillRect(0, 0, out.width, out.height);
+    o.drawImage(c, x0, y0, bw, bh, (side - bw) / 2 * s, (side - bh) / 2 * s, bw * s, bh * s);
+    const blob = await new Promise(r => out.toBlob(r, "image/jpeg", .88));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch (e) { return file; }
+}
 init();
+
