@@ -44,21 +44,36 @@ const card = i => h("article", { class: "citem fx-lift" },
     : h("div", { class: "cph" }, h("img", { src: "assets/logo-paroquia.png", alt: "" })),
   h("div", { class: "cbody" }, h("h3", {}, i.name), i.note ? h("p", { class: "note" }, i.note) : null, h("p", { class: "price" }, money(i.price))));
 
+function section(title, g, extra) {
+  return h("section", { class: "cat rv" + (extra || "") },
+    h("div", { class: "sec-head" }, h("h2", {}, title), h("span", {}, g.length + (g.length === 1 ? " item" : " itens"))),
+    h("div", { class: "cgrid" }, g.map(card)));
+}
 function render() {
   const q = norm(query);
-  const list = items.filter(i => (filter === "Todos" || i.category === filter) && (!q || norm(i.name + " " + i.category + " " + (i.note || "")).includes(q)));
+  const hasFreq = items.some(i => i.popular);
+  const fb = document.querySelector('[data-filter="Frequentes"]');
+  if (fb) fb.hidden = !hasFreq;
+  const base = filter === "Frequentes" ? items.filter(i => i.popular)
+    : items.filter(i => filter === "Todos" || i.category === filter);
+  const list = base.filter(i => !q || norm(i.name + " " + i.category + " " + (i.note || "")).includes(q));
   $("count").textContent = list.length + (list.length === 1 ? " item" : " itens");
   $("empty").hidden = list.length > 0;
   $("empty").textContent = failed ? "Não foi possível carregar o cardápio agora. Tente de novo em instantes." : "Nenhum item encontrado.";
   const box = $("menu"); box.replaceChildren();
-  const cats = [...CATS, ...new Set(list.map(i => i.category).filter(c => !CATS.includes(c)))];
-  cats.forEach(c => {
-    const g = list.filter(i => i.category === c);
-    if (!g.length) return;
-    box.append(h("section", { class: "cat rv" },
-      h("div", { class: "sec-head" }, h("h2", {}, c), h("span", {}, g.length + (g.length === 1 ? " item" : " itens"))),
-      h("div", { class: "cgrid" }, g.map(card))));
-  });
+  if (filter === "Frequentes") {
+    if (list.length) box.append(section("Pedidos frequentes", list, " freq"));
+  } else {
+    if (filter === "Todos" && !q) {
+      const f = items.filter(i => i.popular);
+      if (f.length) box.append(section("Pedidos frequentes", f, " freq"));
+    }
+    const cats = [...CATS, ...new Set(list.map(i => i.category).filter(c => !CATS.includes(c)))];
+    cats.forEach(c => {
+      const g = list.filter(i => i.category === c);
+      if (g.length) box.append(section(c, g));
+    });
+  }
   reveal();
 }
 function reveal() {

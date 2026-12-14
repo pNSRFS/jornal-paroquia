@@ -41,6 +41,7 @@ create table if not exists public.cantina_items (
   created_at timestamptz not null default now()
 );
 alter table public.cantina_items add column if not exists note text;
+alter table public.cantina_items add column if not exists popular boolean not null default false;
 
 create table if not exists public.festa_items (
   id uuid primary key default gen_random_uuid(),

@@ -147,3 +147,83 @@ button, .side-link, .post-actions button, .chip, .close, .primary, .secondary {
     box-shadow: none;
   }
 }
+/* Listas que podem ser reordenadas (contatos e redes sociais) */
+#contactRows, #socialRows { position: relative; }
+
+.list-editor .row.sortable-row {
+  grid-template-columns: 44px 1fr 1.6fr auto;
+  gap: 10px;
+  padding: 8px 10px 8px 6px;
+  margin-bottom: 8px;
+  background: #fff;
+  border: 1px solid #ece9e3;
+  border-radius: 6px;
+  transition: box-shadow .2s, border-color .2s;
+}
+
+.drag-handle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9a9da0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.drag-handle:hover,
+.drag-handle:focus-visible { color: #a30f29; background: #f6eef0; }
+.drag-handle svg { fill: currentColor; pointer-events: none; }
+
+.sortable-row.is-dragging {
+  position: relative;
+  z-index: 5;
+  border-color: #a30f29;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .18);
+}
+.sortable-row.is-dragging .drag-handle { color: #a30f29; cursor: grabbing; }
+body.dragging-rows { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+@media (max-width: 760px) {
+  .list-editor .row.sortable-row { grid-template-columns: 44px 1fr; }
+  .sortable-row .drag-handle { grid-column: 1; grid-row: 1 / span 3; align-self: stretch; height: auto; }
+  .sortable-row .r-label,
+  .sortable-row .r-url,
+  .sortable-row .rm { grid-column: 2; }
+}
+/* Correção do botão X dos modais */
+.modal-head {
+  position: relative;
+  z-index: 10;
+}
+
+.modal-head .close {
+  position: relative;
+  z-index: 20;
+  pointer-events: auto !important;
+  cursor: pointer;
+  transform: none;
+  flex-shrink: 0;
+  min-width: 35px;
+  min-height: 35px;
+}
+
+.modal-head .close:hover {
+  transform: none;
+}
+
+.modal {
+  position: relative;
+  z-index: 21;
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  z-index: 1000;
+}
+.image-preview{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.image-preview .photo-rm{padding:10px 14px;font-size:10px;color:#a30f29;border-color:#e9c5cb}

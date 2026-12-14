@@ -157,14 +157,97 @@ function norm(s) {
   const contacts = Array.isArray(s.contacts) ? s.contacts : (l.whatsapp ? [{ label: "WhatsApp da secretaria", url: l.whatsapp }] : []);
   return { social, contacts, exame: l.exame || "", schedule: s.mass_schedule || "" };
 }
+/* linhas que podem mudar de posição: contatos e redes sociais */
+const GRIP = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="5" cy="3.5" r="1.5"/><circle cx="11" cy="3.5" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="12.5" r="1.5"/></svg>';
+let drag = null;
+
 function addRow(boxId, labelPh, urlPh, item = {}) {
+  const box = $(boxId); if (!box) return;
   const row = document.createElement("div");
-  row.className = "row";
-  row.innerHTML = `<input class="r-label" placeholder="${labelPh}"><input class="r-url" placeholder="${urlPh}"><button type="button" class="secondary rm">Remover</button>`;
+  row.className = "row sortable-row";
+  row.innerHTML = `
+    <button type="button" class="drag-handle" aria-label="Arrastar para mudar a posição" title="Arraste para mudar a posição">${GRIP}</button>
+    <input class="r-label" placeholder="${labelPh}">
+    <input class="r-url" placeholder="${urlPh}">
+    <button type="button" class="secondary rm">Remover</button>`;
   row.querySelector(".r-label").value = item.label || "";
   row.querySelector(".r-url").value = item.url || "";
   row.querySelector(".rm").addEventListener("click", () => row.remove());
-  $(boxId).append(row);
+  sortable(row, box);
+  box.append(row);
+}
+
+function moveRow(box, row, before) {
+  if ((before || null) === row.nextElementSibling) return false;
+  const rows = [...box.children];
+  const tops = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
+  box.insertBefore(row, before || null);
+  rows.forEach(r => {
+    const dy = tops.get(r) - r.getBoundingClientRect().top;
+    if (!dy) return;
+    r.style.transition = "none";
+    r.style.transform = `translateY(${dy}px)`;
+    r.getBoundingClientRect();
+    r.style.transition = "transform .18s ease";
+    r.style.transform = "";
+    setTimeout(() => { r.style.transition = ""; }, 220);
+  });
+  msg("settingsMsg", "Ordem alterada. Clique em Salvar configurações para aplicar.");
+  return true;
+}
+
+function rowAt(box, row, y) {
+  const rel = y - box.getBoundingClientRect().top;
+  for (const s of box.children) {
+    if (s === row) continue;
+    if (rel < s.offsetTop + s.offsetHeight / 2) return s;
+  }
+  return null;
+}
+
+function sortable(row, box) {
+  const handle = row.querySelector(".drag-handle");
+
+  handle.addEventListener("pointerdown", e => {
+    if (e.button || drag) return;
+    e.preventDefault();
+    drag = { id: e.pointerId, y: e.clientY, raf: 0 };
+    row.classList.add("is-dragging");
+    document.body.classList.add("dragging-rows");
+
+    const move = ev => { if (drag && ev.pointerId === drag.id) drag.y = ev.clientY; };
+    const end = () => {
+      if (!drag) return;
+      cancelAnimationFrame(drag.raf);
+      row.classList.remove("is-dragging");
+      document.body.classList.remove("dragging-rows");
+      drag = null;
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", end);
+      removeEventListener("pointercancel", end);
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+
+    const tick = () => {
+      if (!drag) return;
+      const edge = 90;
+      if (drag.y < edge) scrollBy(0, -Math.ceil((edge - drag.y) / 5));
+      else if (drag.y > innerHeight - edge) scrollBy(0, Math.ceil((drag.y - (innerHeight - edge)) / 5));
+      moveRow(box, row, rowAt(box, row, drag.y));
+      drag.raf = requestAnimationFrame(tick);
+    };
+    drag.raf = requestAnimationFrame(tick);
+  });
+
+  handle.addEventListener("keydown", e => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    if (e.key === "ArrowUp" && row.previousElementSibling) moveRow(box, row, row.previousElementSibling);
+    if (e.key === "ArrowDown" && row.nextElementSibling) moveRow(box, row, row.nextElementSibling.nextElementSibling);
+    handle.focus();
+  });
 }
 const readRows = boxId => [...$(boxId).querySelectorAll(".row")]
   .map(r => ({ label: r.querySelector(".r-label").value.trim(), url: r.querySelector(".r-url").value.trim() }))
@@ -322,7 +405,7 @@ function renderCantina() {
   $("cantinaList").innerHTML = list.length ? list.map(i => `
     <article class="post-row">
       <div>${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo preta.png" alt=""></div>`}</div>
-      <div><h3>${esc(i.name)}</h3><p>${esc(i.category)} · ${money(i.price)}${i.note ? " · " + esc(i.note) : ""}</p></div>
+      <div><h3>${esc(i.name)}</h3><p>${esc(i.category)} · ${money(i.price)}${i.note ? " · " + esc(i.note) : ""}${i.popular ? " · Frequente" : ""}</p></div>
       <div class="post-actions">
         <button data-ci-edit="${i.id}">EDITAR</button>
         <button class="delete" data-ci-del="${i.id}">EXCLUIR</button>
@@ -348,8 +431,10 @@ function openItem(i = null) {
   F("itemPrice").value = i ? String(i.price).replace(".", ",") : "";
   F("itemCategory").value = i?.category || "Salgados";
   F("itemNote").value = i?.note || "";
+  F("itemPopular").checked = !!(i && i.popular);
   itemImage = i?.image_url || null;
-  F("itemPreview").innerHTML = itemImage ? `<img src="${esc(itemImage)}" alt="Prévia">` : "";
+ itemOriginal = itemImage;
+  photoPreview("itemPreview", itemImage, () => { itemImage = null; $("itemImage").value = ""; });
   msg("itemMsg", "");
   $("itemModal").hidden = false;
 }
@@ -358,7 +443,7 @@ on("closeItem", "click", () => { $("itemModal").hidden = true; });
 on("cancelItem", "click", () => { $("itemModal").hidden = true; });
 on("itemImage", "change", () => {
   const f = $("itemImage").files[0];
-  if (f) $("itemPreview").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Prévia">`;
+  if (f) photoPreview("itemPreview", URL.createObjectURL(f), () => { itemImage = null; $("itemImage").value = ""; });
 });
 on("itemForm", "submit", async e => {
   e.preventDefault();
@@ -377,11 +462,11 @@ on("itemForm", "submit", async e => {
     if (up.error) { btn.disabled = false; return msg("itemMsg", "Erro ao enviar a foto: " + up.error.message); }
     image_url = db.storage.from("parish-images").getPublicUrl(path).data.publicUrl;
   }
-  const row = { name: $("itemName").value.trim(), price, category: $("itemCategory").value, note: F("itemNote").value.trim() || null, image_url };
+  const row = { name: $("itemName").value.trim(), price, category: $("itemCategory").value, note: F("itemNote").value.trim() || null, popular: F("itemPopular").checked, image_url };
   const id = $("itemId").value;
   const result = id ? await db.from("cantina_items").update(row).eq("id", id) : await db.from("cantina_items").insert(row);
   btn.disabled = false;
-  if (result.error) return msg("itemMsg", "Não foi possível salvar: " + result.error.message);
+    if (itemOriginal && itemOriginal !== image_url) dropOldPhoto(itemOriginal);
   $("itemModal").hidden = true;
   await loadCantina();
 });
@@ -437,7 +522,8 @@ function openFesta(i = null) {
   F("festaPrice").value = i && i.price != null ? String(i.price).replace(".", ",") : "";
   F("festaNote").value = i?.note || "";
   fImage = i?.image_url || null;
-  F("festaPreview").innerHTML = fImage ? `<img src="${esc(fImage)}" alt="Prévia">` : "";
+  festaOriginal = fImage;
+  photoPreview("festaPreview", fImage, () => { fImage = null; $("festaImage").value = ""; });
   msg("festaMsg", "");
   $("festaModal").hidden = false;
 }
@@ -446,7 +532,7 @@ on("closeFesta", "click", () => { $("festaModal").hidden = true; });
 on("cancelFesta", "click", () => { $("festaModal").hidden = true; });
 on("festaImage", "change", () => {
   const f = $("festaImage").files[0];
-  if (f) $("festaPreview").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Prévia">`;
+  if (f) photoPreview("festaPreview", URL.createObjectURL(f), () => { fImage = null; $("festaImage").value = ""; });
 });
 on("festaForm", "submit", async e => {
   e.preventDefault();
@@ -470,7 +556,7 @@ on("festaForm", "submit", async e => {
   const id = $("festaId").value;
   const result = id ? await db.from("festa_items").update(row).eq("id", id) : await db.from("festa_items").insert(row);
   btn.disabled = false;
-  if (result.error) return msg("festaMsg", "Não foi possível salvar: " + result.error.message);
+    if (festaOriginal && festaOriginal !== image_url) dropOldPhoto(festaOriginal);
   $("festaModal").hidden = true;
   await loadFesta();
 });
@@ -540,6 +626,25 @@ async function prepProduct(file) {
     if (!blob) return file;
     return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
   } catch (e) { return file; }
+}
+/* foto do item: prévia com botão de remover e limpeza do arquivo antigo */
+let itemOriginal = null, festaOriginal = null;
+function photoPreview(boxId, url, onRemove) {
+  const box = $(boxId); if (!box) return;
+  box.innerHTML = "";
+  if (!url) return;
+  const img = document.createElement("img");
+  img.src = url; img.alt = "Prévia";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "secondary photo-rm"; btn.textContent = "Remover foto";
+  btn.addEventListener("click", () => { box.innerHTML = ""; onRemove(); });
+  box.append(img, btn);
+}
+async function dropOldPhoto(url) {
+  try {
+    const part = String(url || "").split("/parish-images/")[1];
+    if (part) await db.storage.from("parish-images").remove([decodeURIComponent(part.split("?")[0])]);
+  } catch (e) {}
 }
 init();
 
