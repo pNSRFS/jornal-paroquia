@@ -227,3 +227,13 @@ body.dragging-rows { cursor: grabbing; user-select: none; -webkit-user-select: n
 }
 .image-preview{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .image-preview .photo-rm{padding:10px 14px;font-size:10px;color:#a30f29;border-color:#e9c5cb}
+
+.image-preview{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.image-preview .photo-rm{padding:10px 14px;font-size:10px;color:#a30f29;border-color:#e9c5cb}
+#pastoralLogoPreview img{object-fit:contain;background:#fff;border:1px solid #eee}
+.post-row.pastoral>div:first-child img{object-fit:contain;background:#fff;border:1px solid #eee}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:6px 0 14px}
+.gal-item{position:relative;aspect-ratio:1/1;background:#eee8df;overflow:hidden}
+.gal-item img{width:100%;height:100%;object-fit:cover;display:block;max-width:none;max-height:none}
+.gal-x{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(20,17,14,.78);color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
+.gal-x:hover{background:#a30f29}

@@ -17,6 +17,7 @@ function showApp(user) {
   $("userEmail").textContent = user.email || "Administrador";
   loadPosts();
   loadSettings();
+  loadPastorais();
   loadFesta();
   loadCantina();
 }
@@ -40,7 +41,7 @@ document.querySelectorAll(".side-link").forEach(b => b.addEventListener("click",
   document.querySelectorAll(".side-link").forEach(x => x.classList.toggle("selected", x === b));
   document.querySelectorAll(".tab-content").forEach(x => { x.hidden = true; });
   $(b.dataset.tab + "Tab").hidden = false;
-  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas" }[b.dataset.tab];
+  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", pastorais: "Pastorais" }[b.dataset.tab];
 }));
 
 /* publicações */
@@ -645,6 +646,138 @@ async function dropOldPhoto(url) {
     const part = String(url || "").split("/parish-images/")[1];
     if (part) await db.storage.from("parish-images").remove([decodeURIComponent(part.split("?")[0])]);
   } catch (e) {}
+}
+
+/* pastorais */
+let pastorais = [], pLogo = null, pGal = [], pOrig = { logo: null, gallery: [] };
+const pArr = v => Array.isArray(v) ? v.filter(Boolean) : [];
+
+async function pUpload(file, folder) {
+  const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${folder}/${Date.now()}-${crypto.randomUUID()}.${ext || "jpg"}`;
+  const up = await db.storage.from("parish-images").upload(path, file, { upsert: false, contentType: file.type || undefined });
+  if (up.error) throw new Error("Erro ao enviar a foto: " + up.error.message);
+  return db.storage.from("parish-images").getPublicUrl(path).data.publicUrl;
+}
+async function pDrop(urls) {
+  const paths = urls.map(u => String(u || "").split("/parish-images/")[1]).filter(Boolean).map(p => decodeURIComponent(p.split("?")[0]));
+  if (!paths.length) return;
+  try { await db.storage.from("parish-images").remove(paths); } catch (e) {}
+}
+
+async function loadPastorais() {
+  if (!db || !$("pastoraisList")) return;
+  const { data, error } = await db.from("pastorais").select("*").order("name");
+  if (error) { $("pastoraisList").innerHTML = '<p class="muted">Não foi possível carregar. Confira se o SQL das pastorais foi executado no Supabase.</p>'; return; }
+  pastorais = data || [];
+  $("pastoraisList").innerHTML = pastorais.length ? pastorais.map(p => {
+    const n = pArr(p.gallery).length;
+    return `<article class="post-row pastoral">
+      <div>${p.logo_url ? `<img src="${esc(p.logo_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo preta.png" alt=""></div>`}</div>
+      <div><h3>${esc(p.name)}</h3><p>${n} ${n === 1 ? "foto" : "fotos"} na galeria${p.contact ? " · " + esc(p.contact) : ""}</p></div>
+      <div class="post-actions">
+        <button data-p-edit="${p.id}">EDITAR</button>
+        <button class="delete" data-p-del="${p.id}">EXCLUIR</button>
+      </div>
+    </article>`;
+  }).join("") : '<p class="muted">Nenhuma pastoral cadastrada ainda.</p>';
+}
+on("pastoraisList", "click", e => {
+  const ed = e.target.dataset.pEdit, del = e.target.dataset.pDel;
+  if (ed) openPastoral(pastorais.find(p => p.id === ed));
+  if (del) deletePastoral(del);
+});
+
+function pLogoShow(url) {
+  const box = F("pastoralLogoPreview"); box.innerHTML = "";
+  if (!url) return;
+  const img = document.createElement("img"); img.src = url; img.alt = "Prévia";
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "secondary photo-rm"; b.textContent = "Remover logo";
+  b.addEventListener("click", () => { pLogo = null; $("pastoralLogo").value = ""; box.innerHTML = ""; });
+  box.append(img, b);
+}
+function pGalRender() {
+  const box = F("pastoralGallery"); box.innerHTML = "";
+  pGal.forEach((g, i) => {
+    const w = document.createElement("div"); w.className = "gal-item";
+    const img = document.createElement("img"); img.src = g.url || g.preview; img.alt = "";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "gal-x"; b.setAttribute("aria-label", "Remover esta foto"); b.textContent = "×";
+    b.addEventListener("click", () => { if (g.preview) URL.revokeObjectURL(g.preview); pGal.splice(i, 1); pGalRender(); });
+    w.append(img, b); box.append(w);
+  });
+}
+
+function openPastoral(p = null) {
+  $("pastoralForm").reset();
+  F("pastoralId").value = p?.id || "";
+  msg("pastoralModalTitle", p ? "Editar pastoral" : "Nova pastoral");
+  F("pastoralName").value = p?.name || "";
+  F("pastoralDesc").value = p?.description || "";
+  F("pastoralContact").value = p?.contact || "";
+  pLogo = p?.logo_url || null;
+  pGal = pArr(p?.gallery).map(url => ({ url }));
+  pOrig = { logo: pLogo, gallery: pGal.map(g => g.url) };
+  pLogoShow(pLogo); pGalRender();
+  msg("pastoralMsg", "");
+  $("pastoralModal").hidden = false;
+}
+on("newPastoralBtn", "click", () => openPastoral());
+on("closePastoral", "click", () => { $("pastoralModal").hidden = true; });
+on("cancelPastoral", "click", () => { $("pastoralModal").hidden = true; });
+on("pastoralLogo", "change", () => {
+  const f = $("pastoralLogo").files[0];
+  if (f) pLogoShow(URL.createObjectURL(f));
+});
+on("pastoralGalleryInput", "change", e => {
+  [...e.target.files].forEach(f => pGal.push({ file: f, preview: URL.createObjectURL(f) }));
+  e.target.value = "";
+  pGalRender();
+});
+
+on("pastoralForm", "submit", async e => {
+  e.preventDefault();
+  if (!db) return;
+  const btn = $("savePastoralBtn");
+  btn.disabled = true;
+  try {
+    let logo_url = pLogo;
+    const lf = $("pastoralLogo").files[0];
+    if (lf) { msg("pastoralMsg", "Enviando a logo..."); logo_url = await pUpload(await prepProduct(lf), "pastorais/logo"); }
+    const gallery = [];
+    let n = 0;
+    for (const g of pGal) {
+      if (g.url) { gallery.push(g.url); continue; }
+      n++;
+      msg("pastoralMsg", "Enviando foto " + n + " da galeria...");
+      gallery.push(await pUpload(await prep(g.file), "pastorais/galeria"));
+    }
+    const row = {
+      name: $("pastoralName").value.trim(),
+      description: $("pastoralDesc").value.trim() || null,
+      contact: $("pastoralContact").value.trim() || null,
+      logo_url, gallery
+    };
+    const id = $("pastoralId").value;
+    const r = id ? await db.from("pastorais").update(row).eq("id", id) : await db.from("pastorais").insert(row);
+    if (r.error) throw new Error("Não foi possível salvar: " + r.error.message);
+    const keep = new Set([logo_url, ...gallery]);
+    pDrop([pOrig.logo, ...pOrig.gallery].filter(u => u && !keep.has(u)));
+    pGal.forEach(g => { if (g.preview) URL.revokeObjectURL(g.preview); });
+    $("pastoralModal").hidden = true;
+    await loadPastorais();
+  } catch (err) { msg("pastoralMsg", err.message || "Erro ao salvar."); }
+  btn.disabled = false;
+});
+
+async function deletePastoral(id) {
+  const p = pastorais.find(x => x.id === id);
+  if (!confirm("Tem certeza de que deseja excluir esta pastoral e as fotos dela?")) return;
+  const { error } = await db.from("pastorais").delete().eq("id", id);
+  if (error) return alert(error.message);
+  if (p) pDrop([p.logo_url, ...pArr(p.gallery)]);
+  loadPastorais();
 }
 init();
 

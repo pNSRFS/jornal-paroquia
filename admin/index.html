@@ -39,6 +39,7 @@
     <button class="side-link selected" data-tab="posts">▤ <span>Publicações</span></button>
     <button class="side-link" data-tab="settings">⚙ <span>Informações do site</span></button>
     <button class="side-link" data-tab="users">♙ <span>Administradores</span></button>
+    <button class="side-link" data-tab="pastorais">✦ <span>Pastorais e Movimentos</span></button>
     <button class="side-link" data-tab="theme">◐ <span>Personalização do site</span></button>
     <button class="side-link" data-tab="cantina">◈ <span>Cantina</span></button>
     <button class="side-link" data-tab="festa">◇ <span>Cardápio festas</span></button>
@@ -205,6 +206,15 @@
       <div id="festaList" class="posts-list"><p class="muted">Carregando...</p></div>
     </section>
 
+        <!-- ABA: PASTORAIS -->
+    <section id="pastoraisTab" class="tab-content" hidden>
+      <div class="toolbar">
+        <div><h2>Pastorais</h2><p>Cada pastoral aparece na página Pastorais do jornal, com a logo, as informações, o contato e a galeria de fotos.</p></div>
+        <button class="primary" id="newPastoralBtn" type="button">＋ NOVA PASTORAL</button>
+      </div>
+      <div id="pastoraisList" class="posts-list"><p class="muted">Carregando...</p></div>
+    </section>
+
   </main>
   </div>
    
@@ -292,6 +302,31 @@
         <button class="primary" type="submit" id="saveFestaBtn">SALVAR ITEM</button>
       </div>
       <p id="festaMsg" class="message"></p>
+    </form>
+  </div>
+</div>
+<!-- JANELA: PASTORAL -->
+<div class="modal-backdrop" id="pastoralModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="eyebrow">PASTORAIS</p><h2 id="pastoralModalTitle">Nova pastoral</h2></div>
+      <button class="close" id="closePastoral" type="button">×</button>
+    </div>
+
+    <form id="pastoralForm">
+      <input type="hidden" id="pastoralId">
+      <label>Nome da pastoral<input id="pastoralName" required maxlength="80" placeholder="Ex: Pastoral da Juventude"></label>
+      <label>Informações<textarea id="pastoralDesc" rows="6" placeholder="Quem somos, o que fazemos, dia e horário das reuniões, local..."></textarea></label>
+      <label>Contato (opcional)<input id="pastoralContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Se tiver um número, o site cria o botão de WhatsApp.</span></label>
+      <label>Logo da pastoral<input id="pastoralLogo" type="file" accept="image/*"><span class="hint">É a imagem que aparece na lista. Quadrada fica melhor.</span></label>
+      <div id="pastoralLogoPreview" class="image-preview"></div>
+      <label>Galeria de fotos (opcional)<input id="pastoralGalleryInput" type="file" accept="image/*" multiple><span class="hint">Escolha várias de uma vez, ou volte e escolha mais depois. Para tirar uma foto, clique no X dela.</span></label>
+      <div id="pastoralGallery" class="gal-grid"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelPastoral">Cancelar</button>
+        <button class="primary" type="submit" id="savePastoralBtn">SALVAR PASTORAL</button>
+      </div>
+      <p id="pastoralMsg" class="message"></p>
     </form>
   </div>
 </div>
