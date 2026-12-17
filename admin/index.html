@@ -316,6 +316,13 @@
     <form id="pastoralForm">
       <input type="hidden" id="pastoralId">
       <label>Nome da pastoral<input id="pastoralName" required maxlength="80" placeholder="Ex: Pastoral da Juventude"></label>
+      <label>Tipo<select id="pastoralKind"><option>Pastoral</option><option>Movimento</option></select></label>
+<p class="hint" style="margin:14px 0 0;font-weight:700;letter-spacing:.3px">Faixa etária (marque uma ou mais)</p>
+<div class="check-row" id="pastoralAges">
+  <label><input type="checkbox" value="Jovem"> Jovem</label>
+  <label><input type="checkbox" value="Adulto"> Adulto</label>
+  <label><input type="checkbox" value="Terceira Idade"> Terceira Idade</label>
+</div>
       <label>Informações<textarea id="pastoralDesc" rows="6" placeholder="Quem somos, o que fazemos, dia e horário das reuniões, local..."></textarea></label>
       <label>Contato (opcional)<input id="pastoralContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Se tiver um número, o site cria o botão de WhatsApp.</span></label>
       <label>Logo da pastoral<input id="pastoralLogo" type="file" accept="image/*"><span class="hint">É a imagem que aparece na lista. Quadrada fica melhor.</span></label>

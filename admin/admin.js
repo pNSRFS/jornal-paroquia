@@ -674,7 +674,7 @@ async function loadPastorais() {
     const n = pArr(p.gallery).length;
     return `<article class="post-row pastoral">
       <div>${p.logo_url ? `<img src="${esc(p.logo_url)}" alt="">` : `<div class="post-thumb"><img src="../public/assets/logo preta.png" alt=""></div>`}</div>
-      <div><h3>${esc(p.name)}</h3><p>${n} ${n === 1 ? "foto" : "fotos"} na galeria${p.contact ? " · " + esc(p.contact) : ""}</p></div>
+      <div><h3>${esc(p.name)}</h3><p>${esc(p.kind || "Pastoral")}${pArr(p.ages).length ? " · " + esc(pArr(p.ages).join(", ")) : ""} · ${n} ${n === 1 ? "foto" : "fotos"}${p.contact ? " · " + esc(p.contact) : ""}</p></div>
       <div class="post-actions">
         <button data-p-edit="${p.id}">EDITAR</button>
         <button class="delete" data-p-del="${p.id}">EXCLUIR</button>
@@ -716,6 +716,9 @@ function openPastoral(p = null) {
   F("pastoralName").value = p?.name || "";
   F("pastoralDesc").value = p?.description || "";
   F("pastoralContact").value = p?.contact || "";
+  F("pastoralKind").value = p?.kind || "Pastoral";
+  const agesSel = pArr(p?.ages);
+  document.querySelectorAll("#pastoralAges input").forEach(c => { c.checked = agesSel.includes(c.value); });
   pLogo = p?.logo_url || null;
   pGal = pArr(p?.gallery).map(url => ({ url }));
   pOrig = { logo: pLogo, gallery: pGal.map(g => g.url) };
@@ -757,6 +760,8 @@ on("pastoralForm", "submit", async e => {
       name: $("pastoralName").value.trim(),
       description: $("pastoralDesc").value.trim() || null,
       contact: $("pastoralContact").value.trim() || null,
+      kind: $("pastoralKind").value,
+      ages: [...document.querySelectorAll("#pastoralAges input:checked")].map(c => c.value),
       logo_url, gallery
     };
     const id = $("pastoralId").value;

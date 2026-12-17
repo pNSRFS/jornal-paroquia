@@ -2,7 +2,9 @@ const cfg = window.PARISH_CONFIG || {};
 const client = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey && !cfg.supabaseUrl.startsWith("COLE")
   ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
 const $ = id => document.getElementById(id);
-let items = [], query = "", failed = false, lb = null;
+let items = [], query = "", failed = false, lb = null, kind = "";
+const ages = new Set();
+const pAges = p => (Array.isArray(p.ages) ? p.ages : []).filter(Boolean);
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -45,19 +47,30 @@ const logoBox = (p, cls) => p.logo_url
 function card(p) {
   const e = h("article", { class: "pcard fx-lift", tabindex: "0", role: "button", "aria-label": "Ver informações: " + p.name },
     logoBox(p, "pimg"),
-    h("div", { class: "pbody" }, h("h3", {}, p.name), p.description ? h("p", { class: "psum" }, snippet(p.description, 110)) : null));
+    h("div", { class: "pbody" }, h("p", { class: "pkind" }, p.kind || "Pastoral"), h("h3", {}, p.name), p.description ? h("p", { class: "psum" }, snippet(p.description, 110)) : null));
   e.addEventListener("click", () => openPastoral(p));
   e.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPastoral(p); } });
   return e;
 }
+const filtering = () => !!kind || ages.size > 0 || !!query;
 function render() {
   const q = norm(query);
-  const list = items.filter(p => !q || norm(p.name + " " + (p.description || "")).includes(q));
-  $("count").textContent = list.length + (list.length === 1 ? " pastoral" : " pastorais");
+  const list = items.filter(p =>
+    (!kind || (p.kind || "Pastoral") === kind)
+    && (!ages.size || !pAges(p).length || pAges(p).some(a => ages.has(a)))
+    && (!q || norm(p.name + " " + (p.description || "")).includes(q)));
+  $("count").textContent = list.length + (list.length === 1 ? " grupo" : " grupos");
   $("empty").hidden = list.length > 0;
   $("empty").textContent = failed ? "Não foi possível carregar as pastorais agora. Tente de novo em instantes."
-    : items.length ? "Nenhuma pastoral encontrada." : "As pastorais serão publicadas em breve.";
+    : items.length ? "Nenhum resultado com esses filtros." : "As pastorais serão publicadas em breve.";
   $("grid").replaceChildren(...list.map(card));
+  document.querySelectorAll("#filters .filter").forEach(b => b.classList.toggle("active", b.dataset.kind === kind));
+  document.querySelectorAll("#ageFilters .filter").forEach(b => {
+    const on = ages.has(b.dataset.age);
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("clearFilters").hidden = !filtering();
 }
 
 /* janela com as informações */
@@ -68,7 +81,7 @@ function openPastoral(p) {
   const gal = gallery(p);
   const kids = [
     logoBox(p, "pmodal-logo"),
-    h("p", { class: "kick", style: "text-align:center" }, "Pastoral"),
+    h("p", { class: "kick", style: "text-align:center" }, p.kind || "Pastoral"),
     h("h2", { style: "text-align:center" }, p.name),
     p.description ? h("div", { class: "full" }, p.description) : null,
     c ? h("div", { class: "contact" }, h("span", {}, "Contato"), h("b", {}, c),
@@ -131,6 +144,21 @@ async function load() {
 }
 
 $("search").addEventListener("input", e => { query = e.target.value.trim(); render(); });
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-kind]"); if (!b) return;
+  kind = b.dataset.kind && b.dataset.kind === kind ? "" : b.dataset.kind;
+  render();
+});
+$("ageFilters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-age]"); if (!b) return;
+  const a = b.dataset.age;
+  if (ages.has(a)) ages.delete(a); else ages.add(a);
+  render();
+});
+$("clearFilters").addEventListener("click", () => {
+  kind = ""; ages.clear(); query = ""; $("search").value = "";
+  render();
+});
 $("closeReader").addEventListener("click", closeReader);
 $("reader").addEventListener("click", e => { if (e.target.id === "reader") closeReader(); });
 addEventListener("keydown", e => {
