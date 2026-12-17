@@ -206,4 +206,64 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
     border-radius: 16px;
     overflow: hidden;
 }
+/* Bordas arredondadas nas informações da pastoral */
+.sheet {
+    border-radius: 16px;
+}
 
+.sheet .pmodal-logo {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.sheet .pmodal-logo img {
+    border-radius: 10px;
+}
+
+/* Cartões das pastorais */
+.pcard {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Cantina com visual semelhante ao painel das pastorais */
+.cgrid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.citem {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.citem > img,
+.citem .cph {
+    border-radius: 0;
+}
+
+.cbody {
+    padding: 12px 16px 18px;
+}
+
+.cbody h3 {
+    font-size: 20px;
+    line-height: 1.15;
+}
+
+@media (max-width: 680px) {
+    .cgrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .cbody {
+        padding: 10px 12px 14px;
+    }
+
+    .cbody h3 {
+        font-size: 16px;
+    }
+}
