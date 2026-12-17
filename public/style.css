@@ -267,3 +267,14 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
         font-size: 16px;
     }
 }
+@media (max-width: 680px) {
+    .sheet {
+        padding: 80px 20px 26px;
+    }
+
+    .sheet .x {
+        top: 14px;
+        right: 14px;
+        z-index: 10;
+    }
+}
