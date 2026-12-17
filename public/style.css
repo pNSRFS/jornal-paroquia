@@ -207,13 +207,3 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
     overflow: hidden;
 }
 
-/* Remove a indicação de faixa etária dos cartões */
-.pcard .pages,
-.pcard .page {
-    display: none !important;
-}
-@media (max-width: 680px) {
-  .sheet {
-    padding-top: 70px;
-  }
-}
