@@ -41,7 +41,7 @@ document.querySelectorAll(".side-link").forEach(b => b.addEventListener("click",
   document.querySelectorAll(".side-link").forEach(x => x.classList.toggle("selected", x === b));
   document.querySelectorAll(".tab-content").forEach(x => { x.hidden = true; });
   $(b.dataset.tab + "Tab").hidden = false;
-  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", pastorais: "Pastorais" }[b.dataset.tab];
+  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", secretaria: "Secretaria", pastorais: "Pastorais" }[b.dataset.tab];
 }));
 
 /* publicações */
@@ -264,6 +264,7 @@ async function loadSettings() {
   siteValue = data?.value || {};
 const n = norm(siteValue);
 loadTheme();
+  loadSecretaria();
   $("contactRows").replaceChildren();
   $("socialRows").replaceChildren();
   n.contacts.forEach(addContactRow);
@@ -581,6 +582,43 @@ on("copyFestaLink", "click", async () => {
 });
 on("openFesta", "click", () => window.open(festaUrl(), "_blank"));
 
+/* secretaria */
+function addSecRow(item = {}) {
+  const box = $("secRows"); if (!box) return;
+  const row = document.createElement("div");
+  row.className = "sec-row";
+  row.innerHTML = `
+    <input class="s-title" maxlength="80" placeholder="Título (ex: Atendimento da secretaria)">
+    <textarea class="s-body" rows="5" placeholder="Texto do bloco. Uma linha por informação. Comece a linha com # para um subtítulo."></textarea>
+    <div class="sec-acts">
+      <button type="button" class="secondary s-up">↑ Subir</button>
+      <button type="button" class="secondary s-down">↓ Descer</button>
+      <button type="button" class="secondary rm s-rm">Remover</button>
+    </div>`;
+  row.querySelector(".s-title").value = item.title || "";
+  row.querySelector(".s-body").value = item.body || "";
+  row.querySelector(".s-up").onclick = () => { if (row.previousElementSibling) box.insertBefore(row, row.previousElementSibling); };
+  row.querySelector(".s-down").onclick = () => { if (row.nextElementSibling) box.insertBefore(row.nextElementSibling, row); };
+  row.querySelector(".s-rm").onclick = () => row.remove();
+  box.append(row);
+}
+function loadSecretaria() {
+  const box = $("secRows"); if (!box) return;
+  box.replaceChildren();
+  (Array.isArray(siteValue.secretaria) ? siteValue.secretaria : []).forEach(addSecRow);
+}
+on("addSec", "click", () => addSecRow());
+on("secForm", "submit", async e => {
+  e.preventDefault();
+  const secretaria = [...document.querySelectorAll("#secRows .sec-row")]
+    .map(r => ({ title: r.querySelector(".s-title").value.trim(), body: r.querySelector(".s-body").value.trim() }))
+    .filter(x => x.title || x.body);
+  const value = { ...siteValue, secretaria };
+  const { error } = await db.from("site_settings").upsert({ id: 1, value });
+  if (!error) siteValue = value;
+  msg("secMsg", error ? error.message : "Secretaria salva com sucesso!");
+});
+
 /* reduz o tamanho das fotos antes de enviar */
 async function prep(file) {
   if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
@@ -717,6 +755,8 @@ function openPastoral(p = null) {
   F("pastoralDesc").value = p?.description || "";
   F("pastoralContact").value = p?.contact || "";
   F("pastoralKind").value = p?.kind || "Pastoral";
+  F("pastoralInstagram").value = p?.instagram_url || "";
+  F("pastoralVideo").value = p?.video_url || "";
   const agesSel = pArr(p?.ages);
   document.querySelectorAll("#pastoralAges input").forEach(c => { c.checked = agesSel.includes(c.value); });
   pLogo = p?.logo_url || null;
@@ -761,6 +801,8 @@ on("pastoralForm", "submit", async e => {
       description: $("pastoralDesc").value.trim() || null,
       contact: $("pastoralContact").value.trim() || null,
       kind: $("pastoralKind").value,
+      instagram_url: $("pastoralInstagram").value.trim() || null,
+      video_url: $("pastoralVideo").value.trim() || null,
       ages: [...document.querySelectorAll("#pastoralAges input:checked")].map(c => c.value),
       logo_url, gallery
     };
@@ -785,4 +827,3 @@ async function deletePastoral(id) {
   loadPastorais();
 }
 init();
-

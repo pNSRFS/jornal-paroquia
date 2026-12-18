@@ -18,6 +18,8 @@ function h(tag, attrs, ...kids) {
 }
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const snippet = (t, n) => (t || "").length > n ? t.slice(0, n).trim() + "..." : (t || "");
+const httpsUrl = u => { u = (u || "").trim(); if (/^http:\/\//i.test(u)) u = u.replace(/^http:/i, "https:"); if (u && !/^https?:\/\//i.test(u) && /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)) u = "https://" + u; return /^https:\/\//i.test(u) ? u : null; };
+const igUrl = u => { u = (u || "").trim(); return /^@[\w.]+$/.test(u) ? "https://instagram.com/" + u.slice(1) : httpsUrl(u); };
 const gallery = p => (Array.isArray(p.gallery) ? p.gallery : []).filter(Boolean);
 
 /* cores personalizadas (as mesmas do jornal) */
@@ -79,6 +81,7 @@ function openPastoral(p) {
   const d = c.replace(/\D/g, "");
   const wa = d.length >= 10 && d.length <= 13 ? "https://wa.me/" + (d.length <= 11 ? "55" + d : d) : null;
   const gal = gallery(p);
+  const ig = igUrl(p.instagram_url), vid = httpsUrl(p.video_url);
   const kids = [
     logoBox(p, "pmodal-logo"),
     h("p", { class: "kick", style: "text-align:center" }, p.kind || "Pastoral"),
@@ -86,6 +89,9 @@ function openPastoral(p) {
     p.description ? h("div", { class: "full" }, p.description) : null,
     c ? h("div", { class: "contact" }, h("span", {}, "Contato"), h("b", {}, c),
         wa ? h("a", { class: "btn fx-lift", href: wa, target: "_blank", rel: "noopener" }, "Chamar no WhatsApp") : null) : null,
+    ig || vid ? h("div", { class: "plinks" },
+      ig ? h("a", { class: "btn fx-lift", href: ig, target: "_blank", rel: "noopener" }, "Instagram da pastoral") : null,
+      vid ? h("a", { class: "btn red fx-lift", href: vid, target: "_blank", rel: "noopener" }, "Assista ao vídeo sobre essa pastoral") : null) : null,
     gal.length ? h("div", {},
       h("h3", { class: "pgal-title" }, "Galeria de fotos"),
       h("div", { class: "pgal" }, gal.map((u, i) =>

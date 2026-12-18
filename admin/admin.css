@@ -237,3 +237,10 @@ body.dragging-rows { cursor: grabbing; user-select: none; -webkit-user-select: n
 .gal-item img{width:100%;height:100%;object-fit:cover;display:block;max-width:none;max-height:none}
 .gal-x{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(20,17,14,.78);color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
 .gal-x:hover{background:#a30f29}
+.sec-row{background:#fff;border:1px solid #ece9e3;border-radius:6px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.sec-row input,.sec-row textarea{width:100%;border:1px solid #e5e2dc;padding:13px 14px;font:12px "DM Sans";outline:none;margin:0}
+.sec-row input:focus,.sec-row textarea:focus{border-color:#b78343}
+.sec-row textarea{resize:vertical}
+.sec-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sec-acts .secondary{padding:9px 12px;font-size:10px}
+#addSec{margin-top:4px}

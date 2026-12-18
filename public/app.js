@@ -9,6 +9,7 @@ const demo = [
   { id: "d3", title: "Encontros e atividades paroquiais", category: "Eventos", body: "Fique atento à agenda da paróquia e convide sua família para participar das próximas atividades.", created_at: new Date(Date.now() - 2 * day).toISOString() }
 ];
 let all = [...demo], filter = "Todos", query = "";
+let loaded = false;
 
 
 /* cores personalizadas */
@@ -94,8 +95,7 @@ function fillList(id, emptyId, items) {
 }
 function setSettings(s = {}) {
   const n = normSettings(s);
-  const wa = n.contacts.map(c => fixUrl(c.url, c.label)).find(u => u && /wa\.me|whatsapp/i.test(u));
-  setLink("navWhatsapp", wa); setLink("examLink", n.exame);
+  setLink("examLink", n.exame);
   fillList("contactList", "noContacts", n.contacts);
   fillList("socialList", "noSocial", n.social);
   if (n.schedule) {
@@ -173,12 +173,16 @@ async function load() {
       const { data, error } = await client.from("posts").select("*").eq("published", true).order("featured", { ascending: false }).order("created_at", { ascending: false });
       if (error) throw error;
       all = data || [];
+            loaded = true;
       const { data: s } = await client.from("site_settings").select("value").eq("id", 1).maybeSingle();
-      if (s && s.value) {
-  setSettings(s.value);
-  applyTheme(s.value.theme);
-  try { localStorage.setItem("parishTheme", JSON.stringify(s.value.theme || null)); } catch (e) {}
-}
+           if (s && s.value) {
+        setSettings(s.value);
+        applyTheme(s.value.theme);
+        try {
+          localStorage.setItem("parishTheme", JSON.stringify(s.value.theme || null));
+          localStorage.setItem("parishSettings", JSON.stringify(s.value));
+        } catch (e) {}
+      }
     } catch (e) { console.warn("Supabase indisponível; exibindo conteúdo de demonstração.", e); }
   }
   render();
@@ -197,8 +201,20 @@ $("menuToggle").addEventListener("click", () => $("mainNav").classList.toggle("o
 document.querySelectorAll("#mainNav a").forEach(a => a.addEventListener("click", () => $("mainNav").classList.remove("open")));
 $("today").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 document.querySelectorAll("aside .card").forEach(c => c.classList.add("rv"));
-setSettings(cfg.demoSettings || {});
-load(); reveal();
+let cachedSettings = null;
+try { cachedSettings = JSON.parse(localStorage.getItem("parishSettings") || "null"); } catch (e) {}
+setSettings(cachedSettings || cfg.demoSettings || {});
+try { const t = localStorage.getItem("parishTicker"); if (t) $("tickerText").textContent = t; } catch (e) {}
+  if (loaded) { try { localStorage.setItem("parishTicker", $("tickerText").textContent); } catch (e) {} }
+const splashStart = Date.now();
+const hideSplash = () => {
+  const s = $("splash"); if (!s) return;
+  const wait = Math.max(0, 700 - (Date.now() - splashStart));
+  setTimeout(() => { s.classList.add("done"); setTimeout(() => s.remove(), 700); }, wait);
+};
+setTimeout(hideSplash, 6000);
+load().finally(hideSplash);
+reveal();
 
 /* rolagem suave com inércia (mouse) */
 if (matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion:reduce)").matches) {

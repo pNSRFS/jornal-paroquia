@@ -278,3 +278,55 @@ footer img{height:64px;opacity:.85}footer p{margin:10px 0 4px;color:#efe7d6;font
         z-index: 10;
     }
 }
+
+/* botões de Instagram e vídeo da pastoral */
+.sheet .plinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sheet .plinks .btn{margin-top:0}
+
+/* secretaria */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px;padding-top:22px}
+.scard{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;padding:24px 26px}
+.scard h3{font-size:24px;line-height:1.15;margin:0 0 12px;font-weight:700}
+.scard p{margin:0 0 6px;font-size:17px;line-height:1.55}
+.ssub{font:700 12px/1.3 "Playfair Display",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:16px 0 6px}
+.scontact{margin-top:34px;background:var(--ink);color:#f3ecdd;border-radius:16px;padding:32px 24px;text-align:center}
+.scontact h3{font-size:26px;margin:0}
+.scontact .stack{max-width:420px;margin:18px auto 0}
+.scontact .btn{color:#fff;border-color:#ffffff88}
+/* menu do celular com animação */
+@media (max-width: 680px) {
+  #mainNav {
+    display: flex;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    transition: max-height .4s cubic-bezier(.16,1,.3,1), opacity .3s ease, padding .4s cubic-bezier(.16,1,.3,1), visibility 0s linear .4s;
+  }
+  #mainNav.open {
+    max-height: 520px;
+    opacity: 1;
+    visibility: visible;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    transition-delay: 0s;
+  }
+  #mainNav > a {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity .25s ease, transform .35s cubic-bezier(.16,1,.3,1);
+  }
+  #mainNav.open > a { opacity: 1; transform: none; }
+  #mainNav.open > a:nth-child(1) { transition-delay: .05s; }
+  #mainNav.open > a:nth-child(2) { transition-delay: .10s; }
+  #mainNav.open > a:nth-child(3) { transition-delay: .15s; }
+  #mainNav.open > a:nth-child(4) { transition-delay: .20s; }
+  #mainNav.open > a:nth-child(5) { transition-delay: .25s; }
+  #mainNav.open > a:nth-child(6) { transition-delay: .30s; }
+  #mainNav.open > a:nth-child(7) { transition-delay: .35s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mainNav, #mainNav > a { transition: none !important; }
+}

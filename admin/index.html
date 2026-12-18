@@ -41,6 +41,7 @@
     <button class="side-link" data-tab="users">♙ <span>Administradores</span></button>
     <button class="side-link" data-tab="pastorais">✦ <span>Pastorais e Movimentos</span></button>
     <button class="side-link" data-tab="theme">◐ <span>Personalização do site</span></button>
+    <button class="side-link" data-tab="secretaria">☎ <span>Secretaria</span></button>
     <button class="side-link" data-tab="cantina">◈ <span>Cantina</span></button>
     <button class="side-link" data-tab="festa">◇ <span>Cardápio festas</span></button>
     <div class="side-bottom">
@@ -206,6 +207,22 @@
       <div id="festaList" class="posts-list"><p class="muted">Carregando...</p></div>
     </section>
 
+        <!-- ABA: SECRETARIA -->
+    <section id="secretariaTab" class="tab-content" hidden>
+      <div class="panel-card">
+        <h2>Secretaria</h2>
+        <p class="muted">Cada bloco vira um cartão na página Secretaria do jornal (atendimento, confissões, missas, dízimo...). Para colocar um subtítulo dentro do texto, comece a linha com "# ". Os contatos que aparecem no fim da página são os de "Informações do site".</p>
+        <form id="secForm">
+          <div id="secRows"></div>
+          <button type="button" class="secondary" id="addSec">+ Adicionar bloco</button>
+          <div style="margin-top:20px">
+            <button class="primary" type="submit">SALVAR SECRETARIA</button>
+            <span id="secMsg" class="message"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+    
         <!-- ABA: PASTORAIS -->
     <section id="pastoraisTab" class="tab-content" hidden>
       <div class="toolbar">
@@ -325,6 +342,8 @@
 </div>
       <label>Informações<textarea id="pastoralDesc" rows="6" placeholder="Quem somos, o que fazemos, dia e horário das reuniões, local..."></textarea></label>
       <label>Contato (opcional)<input id="pastoralContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Se tiver um número, o site cria o botão de WhatsApp.</span></label>
+      <label>Instagram da pastoral (opcional)<input id="pastoralInstagram" maxlength="200" placeholder="https://instagram.com/... ou @perfil"><span class="hint">Se ficar em branco, o botão não aparece no site.</span></label>
+      <label>Link do vídeo sobre a pastoral (opcional)<input id="pastoralVideo" maxlength="300" placeholder="https://youtube.com/..."><span class="hint">Pode ser YouTube, Instagram, Drive etc. Se ficar em branco, o botão não aparece no site.</span></label>
       <label>Logo da pastoral<input id="pastoralLogo" type="file" accept="image/*"><span class="hint">É a imagem que aparece na lista. Quadrada fica melhor.</span></label>
       <div id="pastoralLogoPreview" class="image-preview"></div>
       <label>Galeria de fotos (opcional)<input id="pastoralGalleryInput" type="file" accept="image/*" multiple><span class="hint">Escolha várias de uma vez, ou volte e escolha mais depois. Para tirar uma foto, clique no X dela.</span></label>
