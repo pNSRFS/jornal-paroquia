@@ -44,6 +44,8 @@
     <button class="side-link" data-tab="secretaria">☎ <span>Secretaria</span></button>
     <button class="side-link" data-tab="cantina">◈ <span>Cantina</span></button>
     <button class="side-link" data-tab="festa">◇ <span>Cardápio festas</span></button>
+    <button class="side-link" data-tab="clero">✝ <span>Nosso Clero</span></button>
+    <button class="side-link" data-tab="paroquia">⛪ <span>Nossa Paróquia</span></button>
     <div class="side-bottom">
       <a href="../public/index.html" target="_blank">↗ Ver jornal público</a>
       <button id="logoutBtn">Sair da conta ↗</button>
@@ -73,16 +75,10 @@
    <!-- ABA: INFORMAÇÕES DO SITE -->
 <section id="settingsTab" class="tab-content" hidden>
   <div class="panel-card">
-    <h2>Contato e redes sociais</h2>
+    <h2>Redes sociais e horários</h2>
     <p class="muted">Tudo aqui aparece no jornal público. Cada linha vira um botão.</p>
     <form id="settingsForm" class="form-grid">
 
-      <div class="list-editor">
-        <h3>Fale com a paróquia</h3>
-        <p class="muted">Ex: WhatsApp da secretaria, Telefone, E-mail, Endereço. No campo da direita pode colocar o link, só o número do telefone ou um e-mail.</p>
-        <div id="contactRows"></div>
-        <button type="button" class="secondary" id="addContact">+ Adicionar contato</button>
-      </div>
 
       <div class="list-editor">
         <h3>Redes sociais</h3>
@@ -207,14 +203,69 @@
       <div id="festaList" class="posts-list"><p class="muted">Carregando...</p></div>
     </section>
 
-        <!-- ABA: SECRETARIA -->
+        <!-- ABA: NOSSO CLERO -->
+    <section id="cleroTab" class="tab-content" hidden>
+      <div class="panel-card">
+        <h2>Nosso Clero</h2>
+        <p class="muted">Aparece na página "Nosso Clero" na ordem: Pároco, Vigário, Diácono e Seminarista. Em cada grupo pode adicionar mais de uma pessoa. Grupo sem ninguém não aparece. Para um subtítulo dentro do texto, comece a linha com "# ".</p>
+        <form id="cleroForm">
+          <div class="list-editor"><h3>Pároco</h3><div id="clero-paroco"></div><button type="button" class="secondary" data-add-clero="paroco">+ Adicionar pároco</button></div>
+          <div class="list-editor"><h3>Vigário</h3><div id="clero-vigario"></div><button type="button" class="secondary" data-add-clero="vigario">+ Adicionar vigário</button></div>
+          <div class="list-editor"><h3>Diácono</h3><div id="clero-diacono"></div><button type="button" class="secondary" data-add-clero="diacono">+ Adicionar diácono</button></div>
+          <div class="list-editor"><h3>Seminarista</h3><div id="clero-seminarista"></div><button type="button" class="secondary" data-add-clero="seminarista">+ Adicionar seminarista</button></div>
+          <div style="margin-top:20px">
+            <button class="primary" type="submit">SALVAR CLERO</button>
+            <span id="cleroMsg" class="message"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA: NOSSA PARÓQUIA -->
+    <section id="paroquiaTab" class="tab-content" hidden>
+      <div class="panel-card">
+        <h2>Nossa Paróquia</h2>
+        <p class="muted">Texto e fotos da página "Nossa Paróquia". Para um subtítulo dentro do texto, comece a linha com "# ".</p>
+        <form id="paroquiaForm" class="form-grid">
+          <label class="full">Texto<textarea id="paroquiaText" rows="12" placeholder="Conte a história da paróquia, a padroeira, a comunidade..."></textarea></label>
+          <div class="list-editor full" style="margin-top:12px">
+            <h3>Fotos</h3>
+            <p class="muted">Adicione as fotos aqui e arrume o lugar de cada uma no visor logo abaixo.</p>
+            <div id="parPhotos"></div>
+            <button type="button" class="secondary" id="addParPhoto">+ Adicionar foto</button>
+          </div>
+          <div class="full">
+            <h3>Visor (a página como o visitante vai ver)</h3>
+            <p class="pv-hint">Aqui aparece a página "Nossa Paróquia" de verdade. Arraste a foto para o lado e a altura que quiser e o texto se ajusta. A bolinha do canto muda o tamanho mantendo a proporção, a bolinha do meio do lado estica na largura e a de baixo estica na altura. O botão Celular mostra como fica no telefone.</p>
+            <div class="pv-tabs">
+              <button type="button" class="secondary on" id="pvDesk">Computador</button>
+              <button type="button" class="secondary" id="pvMob">Celular</button>
+            </div>
+            <div class="pv-frame"><iframe id="parFrame" title="Prévia da página Nossa Paróquia" scrolling="no"></iframe></div>
+          </div>
+          <div class="full">
+            <button class="primary" type="submit">SALVAR NOSSA PARÓQUIA</button>
+            <span id="paroquiaMsg" class="message"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA: SECRETARIA -->
     <section id="secretariaTab" class="tab-content" hidden>
       <div class="panel-card">
         <h2>Secretaria</h2>
-        <p class="muted">Cada bloco vira um cartão na página Secretaria do jornal (atendimento, confissões, missas, dízimo...). Para colocar um subtítulo dentro do texto, comece a linha com "# ". Os contatos que aparecem no fim da página são os de "Informações do site".</p>
+        <p class="muted">Cada bloco vira um cartão na página Secretaria do jornal (atendimento, confissões, missas, dízimo...). Para colocar um subtítulo dentro do texto, comece a linha com "# ". Os contatos lá embaixo viram botões no fim da página.</p>
         <form id="secForm">
           <div id="secRows"></div>
           <button type="button" class="secondary" id="addSec">+ Adicionar bloco</button>
+
+          <div class="list-editor" style="margin-top:28px">
+            <h3>Contatos da secretaria</h3>
+            <p class="muted">Ex: WhatsApp da secretaria, Telefone, E-mail, Endereço. No campo da direita pode colocar o link, só o número do telefone ou um e-mail.</p>
+            <div id="contactRows"></div>
+            <button type="button" class="secondary" id="addContact">+ Adicionar contato</button>
+          </div>
           <div style="margin-top:20px">
             <button class="primary" type="submit">SALVAR SECRETARIA</button>
             <span id="secMsg" class="message"></span>

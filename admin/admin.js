@@ -41,7 +41,7 @@ document.querySelectorAll(".side-link").forEach(b => b.addEventListener("click",
   document.querySelectorAll(".side-link").forEach(x => x.classList.toggle("selected", x === b));
   document.querySelectorAll(".tab-content").forEach(x => { x.hidden = true; });
   $(b.dataset.tab + "Tab").hidden = false;
-  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", secretaria: "Secretaria", pastorais: "Pastorais" }[b.dataset.tab];
+  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", secretaria: "Secretaria", clero: "Nosso Clero", paroquia: "Nossa Paróquia", pastorais: "Pastorais" }[b.dataset.tab];
 }));
 
 /* publicações */
@@ -265,6 +265,8 @@ async function loadSettings() {
 const n = norm(siteValue);
 loadTheme();
   loadSecretaria();
+  loadClero();
+  loadParoquia();
   $("contactRows").replaceChildren();
   $("socialRows").replaceChildren();
   n.contacts.forEach(addContactRow);
@@ -277,7 +279,6 @@ $("settingsForm").addEventListener("submit", async e => {
   const value = {
     ...siteValue,
     links: { exame: $("sExame").value.trim() },
-    contacts: readRows("contactRows"),
     social: readRows("socialRows"),
     mass_schedule: $("sSchedule").value
   };
@@ -613,10 +614,211 @@ on("secForm", "submit", async e => {
   const secretaria = [...document.querySelectorAll("#secRows .sec-row")]
     .map(r => ({ title: r.querySelector(".s-title").value.trim(), body: r.querySelector(".s-body").value.trim() }))
     .filter(x => x.title || x.body);
-  const value = { ...siteValue, secretaria };
+  const value = { ...siteValue, secretaria, contacts: readRows("contactRows") };
   const { error } = await db.from("site_settings").upsert({ id: 1, value });
   if (!error) siteValue = value;
   msg("secMsg", error ? error.message : "Secretaria salva com sucesso!");
+});
+
+/* nosso clero */
+const ROLES = [["paroco", "Pároco"], ["vigario", "Vigário"], ["diacono", "Diácono"], ["seminarista", "Seminarista"]];
+
+function showPersonPhoto(row) {
+  const box = row.querySelector(".c-photo"); box.innerHTML = "";
+  const src = row._file ? URL.createObjectURL(row._file) : row._url;
+  if (!src) return;
+  const img = document.createElement("img"); img.src = src; img.alt = "Prévia";
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "secondary photo-rm"; b.textContent = "Remover foto";
+  b.addEventListener("click", () => { row._file = null; row._url = null; row.querySelector(".c-file").value = ""; showPersonPhoto(row); });
+  box.append(img, b);
+}
+function addCleroRow(role, item = {}) {
+  const box = $("clero-" + role); if (!box) return;
+  const row = document.createElement("div");
+  row.className = "sec-row";
+  row.innerHTML = `
+    <div class="c-photo"></div>
+    <input type="file" class="c-file" accept="image/jpeg,image/png,image/webp">
+    <input class="c-name" maxlength="100" placeholder="Nome (ex: Padre Fulano de Tal)">
+    <textarea class="c-bio" rows="5" placeholder="Fale sobre ele: história, ordenação, missão..."></textarea>
+    <div class="sec-acts"><button type="button" class="secondary rm c-rm">Remover</button></div>`;
+  row._url = item.photo || null; row._file = null;
+  row.querySelector(".c-name").value = item.name || "";
+  row.querySelector(".c-bio").value = item.bio || "";
+  row.querySelector(".c-file").addEventListener("change", e => { row._file = e.target.files[0] || null; showPersonPhoto(row); });
+  row.querySelector(".c-rm").addEventListener("click", () => row.remove());
+  box.append(row);
+  showPersonPhoto(row);
+}
+function loadClero() {
+  const c = siteValue.clero || {};
+  ROLES.forEach(([k]) => {
+    const box = $("clero-" + k); if (!box) return;
+    box.replaceChildren();
+    (Array.isArray(c[k]) ? c[k] : []).forEach(p => addCleroRow(k, p));
+  });
+}
+document.querySelectorAll("[data-add-clero]").forEach(b => b.addEventListener("click", () => addCleroRow(b.dataset.addClero)));
+async function collectPeople(role) {
+  const out = [];
+  for (const row of document.querySelectorAll(`#clero-${role} .sec-row`)) {
+    const name = row.querySelector(".c-name").value.trim();
+    const bio = row.querySelector(".c-bio").value.trim();
+    let photo = row._url || null;
+    if (row._file) photo = await pUpload(await prep(row._file), "clero");
+    if (name || bio || photo) out.push({ name, bio, photo });
+  }
+  return out;
+}
+on("cleroForm", "submit", async e => {
+  e.preventDefault();
+  msg("cleroMsg", "Salvando...");
+  try {
+    const clero = {};
+    for (const [k] of ROLES) clero[k] = await collectPeople(k);
+    const value = { ...siteValue, clero };
+    const { error } = await db.from("site_settings").upsert({ id: 1, value });
+    if (error) throw error;
+    const keep = new Set(Object.values(clero).flat().map(p => p.photo).filter(Boolean));
+    const old = Object.values(siteValue.clero || {}).flat().map(p => p && p.photo).filter(u => u && !keep.has(u));
+    siteValue = value;
+    await pDrop(old);
+    loadClero();
+    msg("cleroMsg", "Clero salvo com sucesso!");
+  } catch (err) { msg("cleroMsg", err.message || "Não foi possível salvar."); }
+});
+
+/* nossa paróquia: fotos com visor (a página de verdade dentro do painel) */
+/* endereço do site público; se o seu for outro, troque aqui */
+const PUBLIC_URL = "https://pnsrfs.github.io/jornal-paroquia/public/";
+const PUBLIC_ORIGIN = (() => { try { return new URL(PUBLIC_URL).origin; } catch (e) { return "*"; } })();
+const parClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const parNorm = f => {
+  const ar = Number(f.ar);
+  const arOk = ar > 0 ? parClamp(ar, .2, 5) : null;
+  if (f.side) return { url: f.url, caption: f.caption || "", side: f.side, w: Number(f.w) || 40, at: Number.isFinite(Number(f.at)) ? Number(f.at) : 0, ar: arOk };
+  const m = { top: ["center", 100, 0], left: ["left", 40, 0], right: ["right", 40, 0], bottom: ["center", 100, 1e6] }[f.pos || "top"] || ["center", 100, 0];
+  return { url: f.url, caption: f.caption || "", side: m[0], w: m[1], at: m[2], ar: arOk };
+};
+const parList = p => (Array.isArray(p.photos) ? p.photos : (p.photo ? [{ url: p.photo, pos: "top" }] : [])).filter(f => f && f.url).map(parNorm);
+let parState = [], parEditable = true;
+
+function sendPreview() {
+  const fr = $("parFrame"); if (!fr || !fr.contentWindow) return;
+  const photos = [];
+  parState.forEach((it, i) => {
+    const src = it.dataUrl || it.url;
+    if (src) photos.push({ i, src, caption: it.caption || "", side: it.side, w: it.w, at: it.at, ar: it.ar || null });
+  });
+  try { fr.contentWindow.postMessage({ type: "par-preview", text: $("paroquiaText").value, photos, editable: parEditable }, PUBLIC_ORIGIN); } catch (e) {}
+}
+let pvTimer;
+const renderVisor = () => { clearTimeout(pvTimer); pvTimer = setTimeout(sendPreview, 120); };
+
+window.addEventListener("message", e => {
+  const fr = $("parFrame");
+  if (!fr || e.source !== fr.contentWindow) return;
+  if (PUBLIC_ORIGIN !== "*" && e.origin !== PUBLIC_ORIGIN) return;
+  const d = e.data || {};
+  if (d.type === "par-ready") sendPreview();
+  else if (d.type === "par-height") fr.style.height = parClamp(Number(d.h) || 600, 400, 8000) + "px";
+  else if (d.type === "par-photo") {
+    const it = parState[d.i]; if (!it) return;
+    if (["left", "right", "center"].includes(d.side)) it.side = d.side;
+    it.w = parClamp(Number(d.w) || it.w, 15, 100);
+    it.at = Math.max(0, parseInt(d.at) || 0);
+    it.ar = Number(d.ar) > 0 ? parClamp(Number(d.ar), .2, 5) : null;
+    if (it._side) it._side.value = it.side;
+    if (it._size) it._size.value = it.w;
+  }
+});
+on("pvDesk", "click", () => { parEditable = true; $("parFrame").style.width = "100%"; $("pvDesk").classList.add("on"); $("pvMob").classList.remove("on"); sendPreview(); });
+on("pvMob", "click", () => { parEditable = false; $("parFrame").style.width = "390px"; $("pvMob").classList.add("on"); $("pvDesk").classList.remove("on"); sendPreview(); });
+document.querySelector('[data-tab="paroquia"]')?.addEventListener("click", () => setTimeout(sendPreview, 80));
+
+function addParPhoto(item = {}) {
+  const box = $("parPhotos"); if (!box) return;
+  const it = { url: item.url || null, file: null, prepped: null, dataUrl: null, caption: item.caption || "", side: item.side || "center", w: item.w || 100, at: item.at || 0, ar: item.ar || null };
+  parState.push(it);
+  const row = document.createElement("div");
+  row.className = "sec-row";
+  row.innerHTML = `
+    <div class="c-photo"></div>
+    <input type="file" class="c-file" accept="image/jpeg,image/png,image/webp">
+    <input class="p-cap" maxlength="160" placeholder="Legenda (opcional)">
+    <label class="p-lab">Lado
+      <select class="p-side">
+        <option value="left">Esquerda do texto</option>
+        <option value="center">Centro (sem texto ao redor)</option>
+        <option value="right">Direita do texto</option>
+      </select>
+    </label>
+    <label class="p-lab">Tamanho <input type="range" class="p-size" min="15" max="100" step="1"></label>
+    <div class="sec-acts">
+      <button type="button" class="secondary p-reset">Voltar ao formato original</button>
+      <button type="button" class="secondary rm p-rm">Remover foto</button>
+    </div>`;
+  const thumb = () => {
+    const b = row.querySelector(".c-photo"); b.innerHTML = "";
+    const src = it.dataUrl || it.url; if (!src) return;
+    const img = document.createElement("img"); img.src = src; img.alt = "Prévia"; b.append(img);
+  };
+  it._side = row.querySelector(".p-side"); it._size = row.querySelector(".p-size");
+  it._side.value = it.side; it._size.value = it.w;
+  row.querySelector(".p-cap").value = it.caption;
+  row.querySelector(".c-file").addEventListener("change", async e => {
+    const f = e.target.files[0] || null;
+    it.file = f; it.prepped = null; it.dataUrl = null;
+    if (f) {
+      try { it.prepped = await prep(f); } catch (err) { it.prepped = null; }
+      try {
+        it.dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(it.prepped || f); });
+      } catch (err) { it.dataUrl = null; }
+    }
+    thumb(); renderVisor();
+  });
+  row.querySelector(".p-cap").addEventListener("input", e => { it.caption = e.target.value; renderVisor(); });
+  it._side.addEventListener("change", () => { it.side = it._side.value; renderVisor(); });
+  it._size.addEventListener("input", () => { it.w = Number(it._size.value); renderVisor(); });
+  row.querySelector(".p-reset").addEventListener("click", () => { it.ar = null; renderVisor(); });
+  row.querySelector(".p-rm").addEventListener("click", () => { parState = parState.filter(x => x !== it); row.remove(); renderVisor(); });
+  box.append(row);
+  thumb(); renderVisor();
+}
+function loadParoquia() {
+  const p = siteValue.paroquia || {};
+  F("paroquiaText").value = p.text || "";
+  parState = [];
+  const box = $("parPhotos"); if (!box) return;
+  box.replaceChildren();
+  parList(p).forEach(addParPhoto);
+  const fr = $("parFrame");
+  if (fr && !fr.getAttribute("src")) fr.src = PUBLIC_URL + "paroquia.html?preview=1";
+  renderVisor();
+}
+on("addParPhoto", "click", () => addParPhoto());
+on("paroquiaText", "input", renderVisor);
+on("paroquiaForm", "submit", async e => {
+  e.preventDefault();
+  msg("paroquiaMsg", "Salvando...");
+  try {
+    const photos = [];
+    for (const it of parState) {
+      let url = it.url;
+      if (it.file) url = await pUpload(it.prepped || await prep(it.file), "paroquia");
+      if (url) photos.push({ url, caption: (it.caption || "").trim(), side: it.side, w: it.w, at: it.at, ar: it.ar || null });
+    }
+    const value = { ...siteValue, paroquia: { text: $("paroquiaText").value.trim(), photos } };
+    const { error } = await db.from("site_settings").upsert({ id: 1, value });
+    if (error) throw error;
+    const keep = new Set(photos.map(x => x.url));
+    const old = parList(siteValue.paroquia || {}).map(x => x.url).filter(u => u && !keep.has(u));
+    siteValue = value;
+    await pDrop(old);
+    loadParoquia();
+    msg("paroquiaMsg", "Nossa Paróquia salva com sucesso!");
+  } catch (err) { msg("paroquiaMsg", err.message || "Não foi possível salvar."); }
 });
 
 /* reduz o tamanho das fotos antes de enviar */

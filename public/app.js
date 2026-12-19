@@ -96,7 +96,6 @@ function fillList(id, emptyId, items) {
 function setSettings(s = {}) {
   const n = normSettings(s);
   setLink("examLink", n.exame);
-  fillList("contactList", "noContacts", n.contacts);
   fillList("socialList", "noSocial", n.social);
   if (n.schedule) {
     const lines = String(n.schedule).split("\n").map(x => x.trim()).filter(Boolean);
@@ -151,6 +150,7 @@ function render() {
 
   $("newsCount").textContent = list.length + (list.length === 1 ? " publicação" : " publicações");
   $("tickerText").textContent = (feat[0] || all[0] || {}).title || "Sem avisos no momento";
+  if (loaded) { try { localStorage.setItem("parishTicker", $("tickerText").textContent); } catch (e) {} }
   $("emptyState").hidden = list.length > 0;
   $("newsGrid").replaceChildren(...list.map(p => clickable(h("article", { class: "post rv" },
     media(p.image_url, true),
@@ -205,15 +205,7 @@ let cachedSettings = null;
 try { cachedSettings = JSON.parse(localStorage.getItem("parishSettings") || "null"); } catch (e) {}
 setSettings(cachedSettings || cfg.demoSettings || {});
 try { const t = localStorage.getItem("parishTicker"); if (t) $("tickerText").textContent = t; } catch (e) {}
-  if (loaded) { try { localStorage.setItem("parishTicker", $("tickerText").textContent); } catch (e) {} }
-const splashStart = Date.now();
-const hideSplash = () => {
-  const s = $("splash"); if (!s) return;
-  const wait = Math.max(0, 700 - (Date.now() - splashStart));
-  setTimeout(() => { s.classList.add("done"); setTimeout(() => s.remove(), 700); }, wait);
-};
-setTimeout(hideSplash, 6000);
-load().finally(hideSplash);
+load();
 reveal();
 
 /* rolagem suave com inércia (mouse) */
