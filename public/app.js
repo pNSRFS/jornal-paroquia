@@ -204,9 +204,14 @@ document.querySelectorAll("#mainNav a").forEach(a => a.addEventListener("click",
 $("navSobre").addEventListener("click", e => {
   const el = $("sobre-redes"); if (!el) return;
   e.preventDefault();
-  const top = 70, r = el.getBoundingClientRect();
-  const gap = Math.max(12, (innerHeight - top - r.height) / 2);
-  scrollTo({ top: Math.max(0, r.top + scrollY - top - gap), behavior: "smooth" });
+  const go = () => {
+    const top = 70, r = el.getBoundingClientRect();
+    /* se os dois cartões couberem na tela, ficam no meio; se não couberem, começa em "Sobre nós" */
+    const gap = Math.max(12, (innerHeight - top - r.height) / 2);
+    scrollTo({ top: Math.max(0, r.top + scrollY - top - gap), behavior: "smooth" });
+  };
+  /* no celular o menu fecha primeiro (0,5s) e empurra a página para cima; mede só depois disso */
+  if (matchMedia("(max-width:680px)").matches) setTimeout(go, 580); else go();
 });
 $("today").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 document.querySelectorAll("aside .card").forEach(c => c.classList.add("rv"));
