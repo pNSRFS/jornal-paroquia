@@ -259,12 +259,16 @@ body.dragging-rows { cursor: grabbing; user-select: none; -webkit-user-select: n
 .pv-frame{border:1px solid #e5e2dc;border-radius:6px;background:#e9e6e0;padding:10px;overflow:auto}
 .pv-frame iframe{display:block;width:100%;height:700px;border:0;margin:0 auto;background:#fff}
 
-/* janela de senha */
-.lock{position:fixed;inset:0;background:rgba(20,17,14,.6);display:grid;place-items:center;z-index:200;padding:16px}
-.lock[hidden]{display:none}
-.lock-box{background:#fff;border-radius:8px;padding:28px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.lock-box h3{margin:0 0 6px}
-.lock-box input{width:100%;margin-top:8px}
+/* janela de senha: usa o mesmo estilo das outras janelas do painel */
+.lock-modal{width:min(440px,100%)}
+.lock-modal .muted{margin:0 0 4px}
+.pw-wrap{position:relative}
+.modal .pw-wrap input:not([type=checkbox]){padding-right:48px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:9px;cursor:pointer;color:#8a8f94;display:grid;place-items:center;line-height:0}
+.pw-eye:hover{color:#b78343}
+.pw-eye .eye-off{display:none}
+.pw-eye.shown .eye-on{display:none}
+.pw-eye.shown .eye-off{display:block}
 
 /* histórico */
 .hist-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}

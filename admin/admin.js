@@ -60,8 +60,9 @@ document.querySelectorAll(".side-link").forEach(b => {
       if (unlocked) return;
       e.stopImmediatePropagation();
       pendingBtn = b;
-      $("lockText").textContent = "Digite a senha para abrir " + LOCKED_TABS[tab] + ".";
-      $("lockInput").value = ""; msg("lockMsg", "");
+      $("lockTitle").textContent = LOCKED_TABS[tab];
+      $("lockText").textContent = "Digite a senha para abrir esta área.";
+      $("lockInput").value = ""; msg("lockMsg", ""); setEye(false);
       $("lockModal").hidden = false; $("lockInput").focus();
     }, true);
   } else {
@@ -76,6 +77,15 @@ on("lockForm", "submit", async e => {
   } catch (err) { msg("lockMsg", "Não foi possível verificar a senha neste navegador."); }
 });
 on("lockCancel", "click", () => { $("lockModal").hidden = true; });
+function setEye(show) {
+  const i = $("lockInput"), b = $("lockEye"); if (!i || !b) return;
+  i.type = show ? "text" : "password";
+  b.classList.toggle("shown", show);
+  b.setAttribute("aria-label", show ? "Esconder senha" : "Mostrar senha");
+  b.title = show ? "Esconder senha" : "Mostrar senha";
+}
+on("lockEye", "click", () => { setEye($("lockInput").type === "password"); $("lockInput").focus(); });
+on("lockClose", "click", () => { $("lockModal").hidden = true; });
 $("lockModal")?.addEventListener("click", e => { if (e.target.id === "lockModal") $("lockModal").hidden = true; });
 
 /* publicações */
