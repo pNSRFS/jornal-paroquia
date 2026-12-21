@@ -258,3 +258,50 @@ body.dragging-rows { cursor: grabbing; user-select: none; -webkit-user-select: n
 .pv-tabs .secondary.on{border-color:#b78343;color:#b78343}
 .pv-frame{border:1px solid #e5e2dc;border-radius:6px;background:#e9e6e0;padding:10px;overflow:auto}
 .pv-frame iframe{display:block;width:100%;height:700px;border:0;margin:0 auto;background:#fff}
+
+/* janela de senha */
+.lock{position:fixed;inset:0;background:rgba(20,17,14,.6);display:grid;place-items:center;z-index:200;padding:16px}
+.lock[hidden]{display:none}
+.lock-box{background:#fff;border-radius:8px;padding:28px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.lock-box h3{margin:0 0 6px}
+.lock-box input{width:100%;margin-top:8px}
+
+/* histórico */
+.hist-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.hist-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:12px 4px;border-bottom:1px solid #eee}
+.hist-when{font-size:12px;color:#777}
+.hist-tag{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:10px;margin-right:8px;background:#efe9dd;color:#6a5330}
+.hist-tag.del{background:#f7dede;color:#8b2b2b}
+.hist-detail{margin-top:4px;font-size:13px}
+.hist-who{margin-top:3px;font-size:12px;color:#777}
+@media(max-width:700px){.hist-row{grid-template-columns:1fr}}
+
+/* menu lateral com rolagem: os itens rolam e "Ver jornal público" e "Sair da conta" ficam sempre visíveis embaixo */
+.sidebar{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:0;scrollbar-width:thin;scrollbar-color:#3a4047 transparent}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#3a4047;border-radius:3px}
+.sidebar>*{flex:none}
+.side-bottom{position:sticky;bottom:0;margin-top:auto;background:#171b20;padding-bottom:22px;z-index:2}
+@media(max-width:760px){
+  .sidebar{overflow:visible;padding-bottom:15px}
+  .side-bottom{position:static;margin-top:8px;padding-bottom:0}
+}
+
+/* botões "Ver jornal público" e "Sair da conta" com elevação no hover */
+.side-bottom{gap:12px}
+.side-bottom a,.side-bottom button{display:block;width:100%;text-align:center;text-decoration:none;color:#b8bdc1;font-size:11px;padding:12px 14px;border:1px solid #ffffff26;background:#ffffff08;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,border-color .25s,color .25s}
+@media(hover:hover){
+  .side-bottom a:hover,.side-bottom button:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.55);border-color:rgba(255,255,255,.28);color:#fff}
+}
+@media(max-width:760px){
+  .side-bottom{display:flex;gap:10px}
+  .side-bottom a,.side-bottom button{width:auto;flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .side-bottom a,.side-bottom button{transition:none}
+  .side-bottom a:hover,.side-bottom button:hover{transform:none}
+}
+
+/* contatos e e-mail da secretaria com o mesmo visual das redes sociais */
+#contactRows input,#socialRows input,#secEmail{width:100%;border:1px solid #e5e2dc;background:#fff;padding:13px 14px;font:12px "DM Sans";outline:none;color:#282a2d}
+#contactRows input:focus,#socialRows input:focus,#secEmail:focus{border-color:#b78343}

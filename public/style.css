@@ -409,3 +409,11 @@ body.pv-edit .par-fig img{pointer-events:none;user-select:none}
 .par-fig.right .pv-h.se{right:auto;left:-8px;cursor:nesw-resize}
 .par-fig.right .pv-h.e{right:auto;left:-8px}
 .pv-drop{position:absolute;height:4px;background:#b78343;border-radius:2px;pointer-events:none;z-index:5}
+
+/* destaques: com mais de um, só foto, título e botão */
+.fcard.compact .fbody{flex:1;display:flex;flex-direction:column}
+.fcard.compact h3{margin:0 0 18px}
+.fcard.compact .btn{margin-top:auto}
+
+/* botões de WhatsApp e e-mail da secretaria: cor do tema (a da foto), letra e borda brancas */
+.scontact .btn.wa{background:var(--ink);border-color:#ffffff88;color:#fff}

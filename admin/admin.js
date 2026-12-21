@@ -20,6 +20,7 @@ function showApp(user) {
   loadPastorais();
   loadFesta();
   loadCantina();
+  purgeOldLogs();
 }
 async function init() {
   if (!db) { msg("loginMsg", "Configure a URL e a chave pública do Supabase em public/config.js."); return; }
@@ -41,8 +42,41 @@ document.querySelectorAll(".side-link").forEach(b => b.addEventListener("click",
   document.querySelectorAll(".side-link").forEach(x => x.classList.toggle("selected", x === b));
   document.querySelectorAll(".tab-content").forEach(x => { x.hidden = true; });
   $(b.dataset.tab + "Tab").hidden = false;
-  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", secretaria: "Secretaria", clero: "Nosso Clero", paroquia: "Nossa Paróquia", pastorais: "Pastorais" }[b.dataset.tab];
+  $("pageTitle").textContent = { posts: "Publicações", settings: "Informações do site", users: "Administradores", history: "Histórico", theme: "Personalização do site", cantina: "Cantina", festa: "Cardápio festas", secretaria: "Secretaria", clero: "Nosso Clero", paroquia: "Nossa Paróquia", pastorais: "Pastorais" }[b.dataset.tab];
 }));
+
+/* senha para abrir Administradores e Histórico (vale para as duas até sair delas) */
+const USERS_HASH = "9f2b6098bd980ed32b6116cd3bc02c9dccafad5d3fa6572789225264ea60bdd3";
+const LOCKED_TABS = { users: "Administradores", history: "Histórico" };
+let unlocked = false, pendingBtn = null;
+async function sha256(t) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+document.querySelectorAll(".side-link").forEach(b => {
+  const tab = b.dataset.tab;
+  if (LOCKED_TABS[tab]) {
+    b.addEventListener("click", e => {
+      if (unlocked) return;
+      e.stopImmediatePropagation();
+      pendingBtn = b;
+      $("lockText").textContent = "Digite a senha para abrir " + LOCKED_TABS[tab] + ".";
+      $("lockInput").value = ""; msg("lockMsg", "");
+      $("lockModal").hidden = false; $("lockInput").focus();
+    }, true);
+  } else {
+    b.addEventListener("click", () => { unlocked = false; });
+  }
+});
+on("lockForm", "submit", async e => {
+  e.preventDefault();
+  try {
+    if (await sha256($("lockInput").value) === USERS_HASH) { unlocked = true; $("lockModal").hidden = true; if (pendingBtn) pendingBtn.click(); }
+    else msg("lockMsg", "Senha incorreta.");
+  } catch (err) { msg("lockMsg", "Não foi possível verificar a senha neste navegador."); }
+});
+on("lockCancel", "click", () => { $("lockModal").hidden = true; });
+$("lockModal")?.addEventListener("click", e => { if (e.target.id === "lockModal") $("lockModal").hidden = true; });
 
 /* publicações */
 async function loadPosts() {
@@ -137,13 +171,15 @@ $("postForm").addEventListener("submit", async e => {
   const result = id ? await db.from("posts").update(row).eq("id", id) : await db.from("posts").insert(row);
   $("savePostBtn").disabled = false;
   if (result.error) return msg("postMsg", "Não foi possível salvar: " + result.error.message);
+  logAct(id ? "Editou" : "Publicou", "Avisos", row.title);
   $("postModal").hidden = true;
   await loadPosts();
 });
 async function deletePost(id) {
   if (!confirm("Tem certeza de que deseja excluir esta publicação?")) return;
+  const oldPost = posts.find(p => p.id === id);
   const { error } = await db.from("posts").delete().eq("id", id);
-  if (error) alert(error.message); else loadPosts();
+  if (error) alert(error.message); else { logAct("Excluiu", "Avisos", (oldPost && oldPost.title) || "aviso"); loadPosts(); }
 }
 
 /* informações do site */
@@ -283,7 +319,7 @@ $("settingsForm").addEventListener("submit", async e => {
     mass_schedule: $("sSchedule").value
   };
   const { error } = await db.from("site_settings").upsert({ id: 1, value });
-  if (!error) siteValue = value;
+  if (!error) { siteValue = value; logAct("Editou", "Informações do site", "Horários das missas, redes sociais e link do Exame"); }
   msg("settingsMsg", error ? error.message : "Configurações salvas com sucesso!");
 });
 
@@ -302,6 +338,7 @@ $("userForm").addEventListener("submit", async e => {
     return msg("userMsg", t);
   }
   if (data?.error) return msg("userMsg", data.error);
+  logAct("Criou", "Administradores", "Nova conta: " + $("newUserEmail").value.trim());
   msg("userMsg", "Administrador criado com sucesso.");
   $("userForm").reset();
 });
@@ -335,7 +372,7 @@ function setColors(t) { $("cInk").value = t.ink; $("cRed").value = t.red; $("cPa
 async function persistTheme(okText) {
   const value = { ...siteValue, themes, theme: activeTheme };
   const { error } = await db.from("site_settings").upsert({ id: 1, value });
-  if (!error) siteValue = value;
+  if (!error) { siteValue = value; logAct("Editou", "Cores do site", "Cores ou temas atualizados"); }
   msg("themeMsg", error ? error.message : okText);
 }
 async function applyCurrent() {
@@ -469,14 +506,17 @@ on("itemForm", "submit", async e => {
   const id = $("itemId").value;
   const result = id ? await db.from("cantina_items").update(row).eq("id", id) : await db.from("cantina_items").insert(row);
   btn.disabled = false;
+  if (result.error) return msg("itemMsg", "Não foi possível salvar: " + result.error.message);
+  logAct(id ? "Editou" : "Criou", "Cantina", row.name);
     if (itemOriginal && itemOriginal !== image_url) dropOldPhoto(itemOriginal);
   $("itemModal").hidden = true;
   await loadCantina();
 });
 async function deleteItem(id) {
   if (!confirm("Tem certeza de que deseja excluir este item?")) return;
+  const { data: old } = await db.from("cantina_items").select("name").eq("id", id).maybeSingle();
   const { error } = await db.from("cantina_items").delete().eq("id", id);
-  if (error) alert(error.message); else loadCantina();
+  if (error) alert(error.message); else { logAct("Excluiu", "Cantina", (old && old.name) || "item"); loadCantina(); }
 } 
 
 /* cardápio festas */
@@ -559,20 +599,23 @@ on("festaForm", "submit", async e => {
   const id = $("festaId").value;
   const result = id ? await db.from("festa_items").update(row).eq("id", id) : await db.from("festa_items").insert(row);
   btn.disabled = false;
+  if (result.error) return msg("festaMsg", "Não foi possível salvar: " + result.error.message);
+  logAct(id ? "Editou" : "Criou", "Cardápio da festa", row.name);
     if (festaOriginal && festaOriginal !== image_url) dropOldPhoto(festaOriginal);
   $("festaModal").hidden = true;
   await loadFesta();
 });
 async function deleteFesta(id) {
   if (!confirm("Tem certeza de que deseja excluir este item?")) return;
+  const { data: old } = await db.from("festa_items").select("name").eq("id", id).maybeSingle();
   const { error } = await db.from("festa_items").delete().eq("id", id);
-  if (error) alert(error.message); else loadFesta();
+  if (error) alert(error.message); else { logAct("Excluiu", "Cardápio da festa", (old && old.name) || "item"); loadFesta(); }
 }
 on("festaTitleForm", "submit", async e => {
   e.preventDefault();
   const value = { ...siteValue, festaTitle: $("festaTitle").value.trim() };
   const { error } = await db.from("site_settings").upsert({ id: 1, value });
-  if (!error) siteValue = value;
+  if (!error) { siteValue = value; logAct("Editou", "Cardápio da festa", "Título: " + (value.festaTitle || "(vazio)")); }
   msg("festaTitleMsg", error ? error.message : "Título salvo. Atualize a página da festa para ver.");
 });
 on("copyFestaLink", "click", async () => {
@@ -605,6 +648,7 @@ function addSecRow(item = {}) {
 }
 function loadSecretaria() {
   const box = $("secRows"); if (!box) return;
+  F("secEmail").value = siteValue.parishEmail !== undefined ? siteValue.parishEmail : "rosariofatima.taquara@arqrio.org.br";
   box.replaceChildren();
   (Array.isArray(siteValue.secretaria) ? siteValue.secretaria : []).forEach(addSecRow);
 }
@@ -614,9 +658,9 @@ on("secForm", "submit", async e => {
   const secretaria = [...document.querySelectorAll("#secRows .sec-row")]
     .map(r => ({ title: r.querySelector(".s-title").value.trim(), body: r.querySelector(".s-body").value.trim() }))
     .filter(x => x.title || x.body);
-  const value = { ...siteValue, secretaria, contacts: readRows("contactRows") };
+  const value = { ...siteValue, secretaria, contacts: readRows("contactRows"), parishEmail: $("secEmail").value.trim() };
   const { error } = await db.from("site_settings").upsert({ id: 1, value });
-  if (!error) siteValue = value;
+  if (!error) { siteValue = value; logAct("Editou", "Secretaria", "Blocos de texto e contatos"); }
   msg("secMsg", error ? error.message : "Secretaria salva com sucesso!");
 });
 
@@ -684,6 +728,7 @@ on("cleroForm", "submit", async e => {
     const old = Object.values(siteValue.clero || {}).flat().map(p => p && p.photo).filter(u => u && !keep.has(u));
     siteValue = value;
     await pDrop(old);
+    logAct("Editou", "Nosso Clero", "Pároco, vigário, diácono e seminarista");
     loadClero();
     msg("cleroMsg", "Clero salvo com sucesso!");
   } catch (err) { msg("cleroMsg", err.message || "Não foi possível salvar."); }
@@ -816,6 +861,7 @@ on("paroquiaForm", "submit", async e => {
     const old = parList(siteValue.paroquia || {}).map(x => x.url).filter(u => u && !keep.has(u));
     siteValue = value;
     await pDrop(old);
+    logAct("Editou", "Nossa Paróquia", "Texto e fotos da página");
     loadParoquia();
     msg("paroquiaMsg", "Nossa Paróquia salva com sucesso!");
   } catch (err) { msg("paroquiaMsg", err.message || "Não foi possível salvar."); }
@@ -1011,6 +1057,7 @@ on("pastoralForm", "submit", async e => {
     const id = $("pastoralId").value;
     const r = id ? await db.from("pastorais").update(row).eq("id", id) : await db.from("pastorais").insert(row);
     if (r.error) throw new Error("Não foi possível salvar: " + r.error.message);
+    logAct(id ? "Editou" : "Criou", "Pastorais", row.name);
     const keep = new Set([logo_url, ...gallery]);
     pDrop([pOrig.logo, ...pOrig.gallery].filter(u => u && !keep.has(u)));
     pGal.forEach(g => { if (g.preview) URL.revokeObjectURL(g.preview); });
@@ -1025,7 +1072,58 @@ async function deletePastoral(id) {
   if (!confirm("Tem certeza de que deseja excluir esta pastoral e as fotos dela?")) return;
   const { error } = await db.from("pastorais").delete().eq("id", id);
   if (error) return alert(error.message);
+  logAct("Excluiu", "Pastorais", (p && p.name) || "pastoral");
   if (p) pDrop([p.logo_url, ...pArr(p.gallery)]);
   loadPastorais();
 }
+/* histórico: quem mexeu, quando e no quê (apaga sozinho depois de 20 dias) */
+const LOG_DAYS = 20;
+async function logAct(action, area, detail) {
+  try {
+    await db.from("activity_log").insert({
+      user_email: (currentUser && currentUser.email) || "desconhecido",
+      action, area, detail: String(detail || "").slice(0, 300)
+    });
+  } catch (e) { console.warn("histórico", e); }
+}
+async function purgeOldLogs() {
+  try { await db.from("activity_log").delete().lt("created_at", new Date(Date.now() - LOG_DAYS * 86400000).toISOString()); } catch (e) {}
+}
+const histWhen = d => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+async function loadHistory() {
+  const box = $("histList"); if (!box) return;
+  box.innerHTML = '<p class="muted">Carregando...</p>';
+  await purgeOldLogs();
+  const { data, error } = await db.from("activity_log").select("*").order("created_at", { ascending: false }).limit(500);
+  if (error) { box.innerHTML = '<p class="muted">Não foi possível carregar o histórico. Confira se o SQL do histórico foi rodado no Supabase.</p>'; return; }
+  if (!data.length) { box.innerHTML = '<p class="muted">Nenhum registro nos últimos ' + LOG_DAYS + ' dias.</p>'; return; }
+  box.replaceChildren(...data.map(r => {
+    const row = document.createElement("div"); row.className = "hist-row";
+    const when = document.createElement("div"); when.className = "hist-when"; when.textContent = histWhen(r.created_at);
+    const what = document.createElement("div"); what.className = "hist-what";
+    const tag = document.createElement("span"); tag.className = "hist-tag" + (r.action === "Excluiu" ? " del" : ""); tag.textContent = r.action;
+    const area = document.createElement("b"); area.textContent = r.area;
+    what.append(tag, area);
+    if (r.detail) { const d = document.createElement("div"); d.className = "hist-detail"; d.textContent = r.detail; what.append(d); }
+    const who = document.createElement("div"); who.className = "hist-who"; who.textContent = "por " + (r.user_email || "desconhecido"); what.append(who);
+    const del = document.createElement("button"); del.type = "button"; del.className = "secondary rm"; del.textContent = "Apagar";
+    del.addEventListener("click", async () => {
+      const { error: e } = await db.from("activity_log").delete().eq("id", r.id);
+      if (e) return msg("histMsg", e.message);
+      row.remove();
+    });
+    row.append(when, what, del);
+    return row;
+  }));
+}
+on("histRefresh", "click", loadHistory);
+on("histClear", "click", async () => {
+  if (!confirm("Apagar todo o histórico? Isso não pode ser desfeito.")) return;
+  const { error } = await db.from("activity_log").delete().gte("created_at", "1970-01-01");
+  if (error) return msg("histMsg", error.message);
+  await logAct("Apagou", "Histórico", "Todo o histórico foi apagado");
+  loadHistory();
+});
+document.querySelector('.side-link[data-tab="history"]')?.addEventListener("click", loadHistory);
+
 init();

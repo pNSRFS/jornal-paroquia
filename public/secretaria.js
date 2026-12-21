@@ -51,8 +51,11 @@ function fixUrl(u, label) {
 const body = text => String(text || "").split("\n").map(l => l.trim()).filter(Boolean)
   .map(l => l.startsWith("# ") ? h("h4", { class: "ssub" }, l.slice(2)) : h("p", {}, l));
 
+const PARISH_EMAIL = "rosariofatima.taquara@arqrio.org.br";
 function show(s = {}) {
   const l = s.links || {};
+  const email = s.parishEmail === undefined ? PARISH_EMAIL : String(s.parishEmail || "").trim();
+  const mail = /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(email) ? "mailto:" + email : null;
   const contacts = Array.isArray(s.contacts) ? s.contacts : (l.whatsapp ? [{ label: "WhatsApp da secretaria", url: l.whatsapp }] : []);
   const secs = (Array.isArray(s.secretaria) ? s.secretaria : []).filter(x => x && (x.title || x.body));
   $("secEmpty").hidden = secs.length > 0;
@@ -60,9 +63,23 @@ function show(s = {}) {
   const made = contacts.map(c => {
     const u = fixUrl(c.url, c.label);
     return u && c.label ? h("a", { class: "btn fx-lift", href: u, target: u.startsWith("https") ? "_blank" : null, rel: "noopener" }, c.label) : null;
-  }).filter(Boolean);
-  $("contactList").replaceChildren(...made);
-  $("contactBox").hidden = !made.length;
+  }).filter(Boolean).filter(a => !mail || a.getAttribute("href").toLowerCase() !== mail.toLowerCase());
+  /* ordem: WhatsApp, depois o e-mail da paróquia, depois o resto. WhatsApp e e-mail ficam com a cor do WhatsApp */
+  const isWa = a => /wa\.me|whatsapp/i.test(a.getAttribute("href") || "");
+  const wa = made.filter(isWa), rest = made.filter(a => !isWa(a));
+  wa.forEach(a => a.classList.add("wa"));
+  const out = [...wa];
+  if (mail) {
+    /* celular: abre o app de e-mail. computador: abre o Gmail já com o endereço da paróquia */
+    const subject = encodeURIComponent("Contato pelo Jornal Paroquial");
+    const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    out.push(phone
+      ? h("a", { class: "btn wa fx-lift", href: mail + "?subject=" + subject }, "E-mail da secretaria")
+      : h("a", { class: "btn wa fx-lift", href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email) + "&su=" + subject, target: "_blank", rel: "noopener" }, "E-mail da secretaria"));
+  }
+  out.push(...rest);
+  $("contactList").replaceChildren(...out);
+  $("contactBox").hidden = !out.length;
 }
 
 try { const c = JSON.parse(localStorage.getItem("parishSettings") || "null"); if (c) show(c); } catch (e) {}

@@ -139,13 +139,14 @@ function render() {
   document.querySelectorAll('#mainNav a[href="#destaque"]').forEach(a => { a.style.display = hasFeat ? "" : "none"; });
   const row = $("lead");
   row.className = "feat-row" + (feat.length === 1 ? " solo" : "");
-  row.replaceChildren(...feat.map(p => clickable(h("article", { class: "fcard" + (p.image_url ? "" : " noimg") },
+  const many = feat.length > 1; /* com mais de um destaque, o cartão mostra só foto, título e botão */
+  row.replaceChildren(...feat.map(p => clickable(h("article", { class: "fcard" + (p.image_url ? "" : " noimg") + (many ? " compact" : "") },
     media(p.image_url, true),
     h("div", { class: "fbody" },
-      h("p", { class: "kick" }, p.category || "Avisos"),
+      many ? null : h("p", { class: "kick" }, p.category || "Avisos"),
       h("h3", {}, p.title),
-      h("p", { class: "meta" }, fmt(p.created_at)),
-      h("p", { class: "txt" }, snippet(p.body, 200)),
+      many ? null : h("p", { class: "meta" }, fmt(p.created_at)),
+      many ? null : h("p", { class: "txt" }, snippet(p.body, 200)),
       h("span", { class: "btn red fx-lift" }, "Ler aviso completo"))), p)));
 
   $("newsCount").textContent = list.length + (list.length === 1 ? " publicação" : " publicações");
@@ -199,6 +200,14 @@ $("reader").addEventListener("click", e => { if (e.target.id === "reader") close
 addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 $("menuToggle").addEventListener("click", () => $("mainNav").classList.toggle("open"));
 document.querySelectorAll("#mainNav a").forEach(a => a.addEventListener("click", () => $("mainNav").classList.remove("open")));
+/* "Sobre nós / Redes sociais": rola e para com os dois cartões no meio da tela */
+$("navSobre").addEventListener("click", e => {
+  const el = $("sobre-redes"); if (!el) return;
+  e.preventDefault();
+  const top = 70, r = el.getBoundingClientRect();
+  const gap = Math.max(12, (innerHeight - top - r.height) / 2);
+  scrollTo({ top: Math.max(0, r.top + scrollY - top - gap), behavior: "smooth" });
+});
 $("today").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 document.querySelectorAll("aside .card").forEach(c => c.classList.add("rv"));
 let cachedSettings = null;

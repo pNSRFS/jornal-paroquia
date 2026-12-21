@@ -38,7 +38,6 @@
     <div class="side-label">GERENCIAMENTO</div>
     <button class="side-link selected" data-tab="posts">▤ <span>Publicações</span></button>
     <button class="side-link" data-tab="settings">⚙ <span>Informações do site</span></button>
-    <button class="side-link" data-tab="users">♙ <span>Administradores</span></button>
     <button class="side-link" data-tab="pastorais">✦ <span>Pastorais e Movimentos</span></button>
     <button class="side-link" data-tab="theme">◐ <span>Personalização do site</span></button>
     <button class="side-link" data-tab="secretaria">☎ <span>Secretaria</span></button>
@@ -46,11 +45,14 @@
     <button class="side-link" data-tab="festa">◇ <span>Cardápio festas</span></button>
     <button class="side-link" data-tab="clero">✝ <span>Nosso Clero</span></button>
     <button class="side-link" data-tab="paroquia">⛪ <span>Nossa Paróquia</span></button>
+    <button class="side-link" data-tab="users">♙ <span>Administradores</span></button>
+    <button class="side-link" data-tab="history">◷ <span>Histórico</span></button>
     <div class="side-bottom">
-      <a href="../public/index.html" target="_blank">↗ Ver jornal público</a>
-      <button id="logoutBtn">Sair da conta ↗</button>
+      <a href="../public/index.html" target="_blank">Ver jornal público</a>
+      <button id="logoutBtn">Sair da conta</button>
     </div>
   </aside>
+  
 
   <main class="main">
     <header class="dash-header">
@@ -203,7 +205,21 @@
       <div id="festaList" class="posts-list"><p class="muted">Carregando...</p></div>
     </section>
 
-        <!-- ABA: NOSSO CLERO -->
+        <!-- ABA: HISTÓRICO -->
+    <section id="historyTab" class="tab-content" hidden>
+      <div class="panel-card">
+        <h2>Histórico</h2>
+        <p class="muted">Mostra quem mexeu, quando e no quê. Os registros com mais de 20 dias são apagados sozinhos. Você também pode apagar um registro ou limpar tudo.</p>
+        <div class="hist-bar">
+          <button type="button" class="secondary" id="histRefresh">Atualizar</button>
+          <button type="button" class="secondary rm" id="histClear">Apagar todo o histórico</button>
+          <span id="histMsg" class="message"></span>
+        </div>
+        <div id="histList"></div>
+      </div>
+    </section>
+
+    <!-- ABA: NOSSO CLERO -->
     <section id="cleroTab" class="tab-content" hidden>
       <div class="panel-card">
         <h2>Nosso Clero</h2>
@@ -261,6 +277,12 @@
           <button type="button" class="secondary" id="addSec">+ Adicionar bloco</button>
 
           <div class="list-editor" style="margin-top:28px">
+            <h3>Botão de e-mail</h3>
+            <p class="muted">Aparece no fim da página Secretaria como "Escrever um e-mail para a paróquia" e abre o programa de e-mail da pessoa já com este endereço. Deixe em branco para esconder o botão.</p>
+            <input id="secEmail" type="email" placeholder="e-mail da paróquia">
+          </div>
+
+          <div class="list-editor">
             <h3>Contatos da secretaria</h3>
             <p class="muted">Ex: WhatsApp da secretaria, Telefone, E-mail, Endereço. No campo da direita pode colocar o link, só o número do telefone ou um e-mail.</p>
             <div id="contactRows"></div>
@@ -406,6 +428,19 @@
       <p id="pastoralMsg" class="message"></p>
     </form>
   </div>
+</div>
+
+<div class="lock" id="lockModal" hidden>
+  <form class="lock-box" id="lockForm" autocomplete="off">
+    <h3>Área protegida</h3>
+    <p class="muted" id="lockText">Digite a senha para abrir.</p>
+    <input type="password" id="lockInput" placeholder="Senha" autocomplete="off">
+    <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="primary" type="submit">ENTRAR</button>
+      <button class="secondary" type="button" id="lockCancel">Cancelar</button>
+      <span id="lockMsg" class="message"></span>
+    </div>
+  </form>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
