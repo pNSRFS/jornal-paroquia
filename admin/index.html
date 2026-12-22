@@ -325,7 +325,8 @@
         <label>Link externo (opcional)<input id="postUrl" type="url" placeholder="https://..."></label>
       </div>
       <label>Texto do comunicado<textarea id="postBody" rows="6" required placeholder="Escreva as informações que serão exibidas no jornal..."></textarea></label>
-      <label>Contato (opcional)<input id="postContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Nome e telefone de quem responde sobre este aviso. Se tiver um número, o site cria o botão de WhatsApp.</span></label>
+      <label>Nome do contato (opcional)<input id="postContactName" maxlength="80" placeholder="Ex: Maria"><span class="hint">Aparece ao lado do botão de WhatsApp.</span></label>
+      <label>Telefone / WhatsApp (opcional)<input id="postContact" maxlength="120" placeholder="Ex: (21) 99999-9999"><span class="hint">O número não aparece no site: ele só vira o botão "Chamar no WhatsApp".</span></label>
       <div id="imagePreview" class="image-preview"></div>
       <label>Foto ou vídeo (opcional)<input id="postImage" type="file" accept="image/*,video/*"><span class="hint">Foto (JPG, PNG, WEBP) ou vídeo (MP4 é o melhor)</span></label>
       <div class="check-row"><label><input id="postFeaturedCheck" type="checkbox"> Destacar no início (aparece lado a lado no topo)</label></div>
@@ -413,7 +414,7 @@
   <label><input type="checkbox" value="Terceira Idade"> Terceira Idade</label>
 </div>
       <label>Informações<textarea id="pastoralDesc" rows="6" placeholder="Quem somos, o que fazemos, dia e horário das reuniões, local..."></textarea></label>
-      <label>Contato (opcional)<input id="pastoralContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Se tiver um número, o site cria o botão de WhatsApp.</span></label>
+      <label>Contato (opcional)<input id="pastoralContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Escreva o nome e o telefone, como no exemplo. No site aparece só o nome e o botão de WhatsApp; o número não aparece.</span></label>
       <label>Instagram da pastoral (opcional)<input id="pastoralInstagram" maxlength="200" placeholder="https://instagram.com/... ou @perfil"><span class="hint">Se ficar em branco, o botão não aparece no site.</span></label>
       <label>Link do vídeo sobre a pastoral (opcional)<input id="pastoralVideo" maxlength="300" placeholder="https://youtube.com/..."><span class="hint">Pode ser YouTube, Instagram, Drive etc. Se ficar em branco, o botão não aparece no site.</span></label>
       <label>Logo da pastoral<input id="pastoralLogo" type="file" accept="image/*"><span class="hint">É a imagem que aparece na lista. Quadrada fica melhor.</span></label>

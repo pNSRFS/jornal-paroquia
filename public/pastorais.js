@@ -77,9 +77,15 @@ function render() {
 
 /* janela com as informações */
 function openPastoral(p) {
-  const c = (p.contact || "").trim();
-  const d = c.replace(/\D/g, "");
+  /* contato: o número não aparece, só o nome e o botão de WhatsApp */
+  const raw = (p.contact || "").trim();
+  const pm = raw.match(/[+(]?\d[\d\s().+-]{7,}\d/);
+  const phoneTxt = pm ? pm[0] : raw;
+  let d = phoneTxt.replace(/\D/g, "");
+  if (d.length === 9 && d[0] === "9") d = "21" + d; /* sem DDD: assume 21 (Rio) */
   const wa = d.length >= 10 && d.length <= 13 ? "https://wa.me/" + (d.length <= 11 ? "55" + d : d) : null;
+  const cname = pm ? raw.replace(pm[0], "").replace(/^[\s,:;\-\u2013]+|[\s,:;\-\u2013]+$/g, "") : "";
+  const shown = wa ? cname : (cname ? cname + (raw ? " \u00b7 " + raw : "") : raw);
   const gal = gallery(p);
   const ig = igUrl(p.instagram_url), vid = httpsUrl(p.video_url);
   const kids = [
@@ -87,7 +93,8 @@ function openPastoral(p) {
     h("p", { class: "kick", style: "text-align:center" }, p.kind || "Pastoral"),
     h("h2", { style: "text-align:center" }, p.name),
     p.description ? h("div", { class: "full" }, p.description) : null,
-    c ? h("div", { class: "contact" }, h("span", {}, "Contato"), h("b", {}, c),
+    shown || wa ? h("div", { class: "contact ncontact" },
+        shown ? h("div", { class: "cname" }, h("span", {}, "Contato"), h("b", {}, shown)) : null,
         wa ? h("a", { class: "btn fx-lift", href: wa, target: "_blank", rel: "noopener" }, "Chamar no WhatsApp") : null) : null,
     ig || vid ? h("div", { class: "plinks" },
       ig ? h("a", { class: "btn fx-lift", href: ig, target: "_blank", rel: "noopener" }, "Instagram da pastoral") : null,

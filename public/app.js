@@ -106,16 +106,23 @@ function setSettings(s = {}) {
 /* leitura do aviso */
 function open(p) {
   const l = safeUrl(p.external_url);
-  const c = (p.contact || "").trim();
-  const d = c.replace(/\D/g, "");
+  /* contato: o número não aparece, só o botão de WhatsApp, com o nome da pessoa ao lado */
+  const raw = (p.contact || "").trim();
+  const pm = raw.match(/[+(]?\d[\d\s().+-]{7,}\d/);
+  const phoneTxt = pm ? pm[0] : raw;
+  let d = phoneTxt.replace(/\D/g, "");
+  if (d.length === 9 && d[0] === "9") d = "21" + d; /* sem DDD: assume 21 (Rio) */
   const wa = d.length >= 10 && d.length <= 13 ? "https://wa.me/" + (d.length <= 11 ? "55" + d : d) : null;
+  const name = (p.contact_name || "").trim() || (pm ? raw.replace(pm[0], "").replace(/^[\s,:;\-\u2013]+|[\s,:;\-\u2013]+$/g, "") : "");
+  const shown = wa ? name : (name ? name + (raw ? " \u00b7 " + raw : "") : raw);
   const kids = [
     h("p", { class: "kick" }, p.category || "Avisos"),
     h("h2", {}, p.title),
     h("p", { class: "meta" }, fmt(p.created_at)),
     media(p.image_url),
     h("div", { class: "full" }, p.body || ""),
-    c ? h("div", { class: "contact" }, h("span", {}, "Contato"), h("b", {}, c),
+    shown || wa ? h("div", { class: "contact ncontact" },
+        shown ? h("div", { class: "cname" }, h("span", {}, "Contato"), h("b", {}, shown)) : null,
         wa ? h("a", { class: "btn fx-lift", href: wa, target: "_blank", rel: "noopener" }, "Chamar no WhatsApp") : null) : null,
     l ? h("a", { class: "btn red fx-lift", href: l, target: "_blank", rel: "noopener" }, "Abrir link") : null
   ].filter(Boolean);

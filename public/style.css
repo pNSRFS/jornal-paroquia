@@ -417,3 +417,10 @@ body.pv-edit .par-fig img{pointer-events:none;user-select:none}
 
 /* botões de WhatsApp e e-mail da secretaria: cor do tema (a da foto), letra e borda brancas */
 .scontact .btn.wa{background:var(--ink);border-color:#ffffff88;color:#fff}
+
+/* contato do aviso: nome ao lado do botão de WhatsApp, sem mostrar o número */
+.sheet .ncontact{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.sheet .ncontact .cname{display:grid;gap:3px;min-width:0}
+.sheet .ncontact .cname span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
+.sheet .ncontact .cname b{font-family:"Playfair Display",Georgia,serif;font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.sheet .ncontact .btn{margin:0;order:-1}

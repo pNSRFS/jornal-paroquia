@@ -128,7 +128,13 @@ function openEditor(p = null) {
   $("postTitle").value = p?.title || "";
   $("postCategory").value = p?.category || "Avisos";
   $("postUrl").value = p?.external_url || "";
-  $("postContact").value = p?.contact || "";
+  {
+    /* avisos antigos tinham nome e telefone no mesmo campo; separa para o formulário novo */
+    const raw = (p?.contact || "").trim(), pm = raw.match(/[+(]?\d[\d\s().+-]{7,}\d/);
+    const nm = pm ? raw.replace(pm[0], "").replace(/^[\s,:;\-\u2013]+|[\s,:;\-\u2013]+$/g, "") : "";
+    $("postContactName").value = p?.contact_name || nm;
+    $("postContact").value = p?.contact_name ? raw : (pm ? pm[0] : raw);
+  }
   $("postBody").value = p?.body || "";
   $("postFeaturedCheck").checked = p?.featured ?? false;
   editingImage = p?.image_url || null;
@@ -173,6 +179,7 @@ $("postForm").addEventListener("submit", async e => {
     body: $("postBody").value.trim(),
     external_url: $("postUrl").value.trim() || null,
     contact: $("postContact").value.trim() || null,
+    contact_name: $("postContactName").value.trim() || null,
     image_url,
     published: true,
     featured: $("postFeaturedCheck").checked,
